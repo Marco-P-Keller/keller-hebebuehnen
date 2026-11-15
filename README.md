@@ -1,6 +1,6 @@
 # Keller Immo AG – Website Vermietung Hebebühnen
 
-Zwölf Entwürfe für die Vermietungs-Website der drei Hebebühnen (Manitou 180 ATJ, Manitou 160 ATJ, Hinowa Goldlift 14.70).
+Dreizehn Entwürfe für die Vermietungs-Website der drei Hebebühnen (Manitou 180 ATJ, Manitou 160 ATJ, Hinowa Goldlift 14.70).
 
 | Ordner | Entwurf |
 |---|---|
@@ -16,12 +16,17 @@ Zwölf Entwürfe für die Vermietungs-Website der drei Hebebühnen (Manitou 180 
 | `version-10/` | Direkt – hell und klar wie Version 9, Preisrechner im Titelbereich (inkl. Hinweis «6 Tage kosten weniger als 5»), Auswahl begleitet die Seite bis ins Formular; Schrift Instrument Sans |
 | `version-11/` | Miete mich! – Gestaltung nach dem Banner an den Arbeitskörben (Schwarz/Weiss, Anton), Bühnen stellen sich in Ich-Form vor, Anfrage als Mietschein mit Abschnitt |
 | `version-12/` | Berater – Titelbereich in Logo-Rostrot mit einem Satz zum Ausfüllen (Höhe, Abstand, Zufahrt, Personen → günstigste passende Bühne), Katalog, Anfrage in drei Schritten; Schriften Besley und Libre Franklin |
+| `version-13/` | Kompletter Auftritt – mehrseitig wie eine fertige Firmen-Website: Startseite, je eine Seite pro Bühne (Fotos, Arbeitsdiagramm, Datenblatt zum Drucken, Preisrechner), Mietanfrage, Impressum, Datenschutz; Schrift IBM Plex Sans lokal eingebunden |
 
 Jeder Ordner ist eigenständig (HTML, CSS, JS, Logo) und kann direkt auf einen Webserver kopiert werden. `shared/` enthält die gemeinsamen Quelldateien (Daten, Zeichnungen, Formular); nach Änderungen dort in die `js/`-Ordner der Versionen kopieren.
 
 ## Versionen 10 bis 12
 
 Diese drei Versionen nutzen zusätzlich `shared/kit.js` und `shared/kit.css` (Fotos mit Massen und Bildunterschriften, Fotoansicht, Eignungsprüfung nach Lastdiagramm, Vergleichstabelle, Datenblätter, häufige Fragen, Kalender-Gestaltung). Nach Änderungen in `shared/` die Dateien in `version-10/` bis `version-12/` kopieren (`js/*.js`, `kit.css`, `reach.css`). Die Fotos sind dieselben wie in Version 9 – ausschliesslich eigene Aufnahmen, im Originalformat.
+
+## Version 13
+
+Die HTML-Seiten von Version 13 werden aus `shared/data.js` und `shared/kit.js` erzeugt: `node tools/build-v13.js`. Preise, technische Daten und Texte stehen dadurch als normales HTML in den Seiten. Von Hand gepflegt werden nur `version-13/css/site.css` und `version-13/js/site.js`; Texte und Aufbau der Seiten stehen in `tools/build-v13.js`. Nach Änderungen an Preisen oder Daten das Skript neu ausführen. Lokal über einen Webserver ansehen (`python3 -m http.server`), nicht per Doppelklick, weil die Seiten in Unterordnern liegen.
 
 ## Anfrageformular & E-Mails
 
