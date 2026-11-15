@@ -1,6 +1,6 @@
 # Keller Immo AG – Website Vermietung Hebebühnen
 
-Neun Entwürfe für die Vermietungs-Website der drei Hebebühnen (Manitou 180 ATJ, Manitou 160 ATJ, Hinowa Goldlift 14.70).
+Zwölf Entwürfe für die Vermietungs-Website der drei Hebebühnen (Manitou 180 ATJ, Manitou 160 ATJ, Hinowa Goldlift 14.70).
 
 | Ordner | Entwurf |
 |---|---|
@@ -13,8 +13,15 @@ Neun Entwürfe für die Vermietungs-Website der drei Hebebühnen (Manitou 180 AT
 | `version-7/` | Seriös, reduziert – wie Version 6, aber nur 6 Symbolbilder und ausschliesslich rote Bühnen (keine blauen/gelben Fremdmaschinen) |
 | `version-8/` | Wie Version 7, aber Bühnen-Karten mit eigenen Fotos (4:5-Ausschnitte, Korb und Fahrwerk sichtbar) |
 | `version-9/` | Nur eigene Fotos, keine Symbolbilder: Titelbild 180 ATJ vor dem Werkhof, «Im Einsatz» direkt nach den Bühnen |
+| `version-10/` | Direkt – hell und klar wie Version 9, Preisrechner im Titelbereich (inkl. Hinweis «6 Tage kosten weniger als 5»), Auswahl begleitet die Seite bis ins Formular; Schrift Instrument Sans |
+| `version-11/` | Miete mich! – Gestaltung nach dem Banner an den Arbeitskörben (Schwarz/Weiss, Anton), Bühnen stellen sich in Ich-Form vor, Anfrage als Mietschein mit Abschnitt |
+| `version-12/` | Berater – Titelbereich in Logo-Rostrot mit einem Satz zum Ausfüllen (Höhe, Abstand, Zufahrt, Personen → günstigste passende Bühne), Katalog, Anfrage in drei Schritten; Schriften Besley und Libre Franklin |
 
 Jeder Ordner ist eigenständig (HTML, CSS, JS, Logo) und kann direkt auf einen Webserver kopiert werden. `shared/` enthält die gemeinsamen Quelldateien (Daten, Zeichnungen, Formular); nach Änderungen dort in die `js/`-Ordner der Versionen kopieren.
+
+## Versionen 10 bis 12
+
+Diese drei Versionen nutzen zusätzlich `shared/kit.js` und `shared/kit.css` (Fotos mit Massen und Bildunterschriften, Fotoansicht, Eignungsprüfung nach Lastdiagramm, Vergleichstabelle, Datenblätter, häufige Fragen, Kalender-Gestaltung). Nach Änderungen in `shared/` die Dateien in `version-10/` bis `version-12/` kopieren (`js/*.js`, `kit.css`, `reach.css`). Die Fotos sind dieselben wie in Version 9 – ausschliesslich eigene Aufnahmen, im Originalformat.
 
 ## Anfrageformular & E-Mails
 
