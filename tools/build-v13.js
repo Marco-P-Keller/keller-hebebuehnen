@@ -918,6 +918,8 @@ const IMPRESSUM = `        <h2>Anbieterin</h2>
         <p>${C.company}<br>Vermietung Hebebühnen<br>c/o ${C.operator}<br>${C.street}<br>${C.city}<br>Schweiz</p>
         <h2>Kontakt</h2>
         <p>Telefon: <a href="${C.phoneHref}">${C.phone}</a><br>E-Mail: <a href="mailto:${C.email}">${C.email}</a></p>
+        <h2>Handelsregister</h2>
+        <p>Rechtsform: Aktiengesellschaft, Sitz in Sirnach<br>Unternehmens-Identifikationsnummer (UID): CHE-145.302.573<br>Eingetragen im Handelsregister des Kantons Thurgau</p>
         <h2>Abholung und Rückgabe</h2>
         <p>${C.operator}, ${C.street}, ${C.city}</p>
         <h2>Preise und technische Daten</h2>
