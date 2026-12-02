@@ -1,6 +1,6 @@
 # Keller Immo AG – Website Vermietung Hebebühnen
 
-Dreizehn Entwürfe für die Vermietungs-Website der drei Hebebühnen (Manitou 180 ATJ, Manitou 160 ATJ, Hinowa Goldlift 14.70).
+Website für die Vermietung der drei Hebebühnen (Manitou 180 ATJ, Manitou 160 ATJ, Hinowa Goldlift 14.70): der fertige Auftritt (Version 20) und vierzehn Entwürfe.
 
 | Ordner | Entwurf |
 |---|---|
@@ -17,6 +17,8 @@ Dreizehn Entwürfe für die Vermietungs-Website der drei Hebebühnen (Manitou 18
 | `version-11/` | Miete mich! – Gestaltung nach dem Banner an den Arbeitskörben (Schwarz/Weiss, Anton), Bühnen stellen sich in Ich-Form vor, Anfrage als Mietschein mit Abschnitt |
 | `version-12/` | Berater – Titelbereich in Logo-Rostrot mit einem Satz zum Ausfüllen (Höhe, Abstand, Zufahrt, Personen → günstigste passende Bühne), Katalog, Anfrage in drei Schritten; Schriften Besley und Libre Franklin |
 | `version-13/` | Kompletter Auftritt – mehrseitig wie eine fertige Firmen-Website: Startseite, je eine Seite pro Bühne (Fotos, Arbeitsdiagramm, Datenblatt zum Drucken, Preisrechner), Mietanfrage, Impressum, Datenschutz; Schrift IBM Plex Sans lokal eingebunden |
+| `version-14/` | Weniger – aufs Wesentliche reduziert: eine Seite, eine Sache pro Abschnitt, Weiss/Hellgrau/Schwarz, Rostrot nur für Knöpfe und Links; je Bühne ein Kapitel («Die Höchste/Stärkste/Schmale»), Vergleich, Preistafel, kurze Anfrage; Systemschrift, nichts wird nachgeladen |
+| `version-20/` | **Fertiger Auftritt** – mehrseitig wie die Website eines grossen Unternehmens: Startseite, Mietpark (Bühnenfinder, Reichweiten-Diagramm, Vergleich), eine Seite pro Bühne (Galerie, Mietbox mit Preisrechner, Arbeitsdiagramm, Datenblatt zum Drucken), Einsatzbereiche, Preise mit Rechner, Service (Transport, Ablauf, Sicherheit nach Suva, Versicherung), Häufige Fragen, Unternehmen, Kontakt mit Formular, Mietanfrage, Impressum, Datenschutz, 404, Sitemap; Schrift Archivo lokal eingebunden |
 
 Jeder Ordner ist eigenständig (HTML, CSS, JS, Logo) und kann direkt auf einen Webserver kopiert werden. `shared/` enthält die gemeinsamen Quelldateien (Daten, Zeichnungen, Formular); nach Änderungen dort in die `js/`-Ordner der Versionen kopieren.
 
@@ -27,6 +29,21 @@ Diese drei Versionen nutzen zusätzlich `shared/kit.js` und `shared/kit.css` (Fo
 ## Version 13
 
 Die HTML-Seiten von Version 13 werden aus `shared/data.js` und `shared/kit.js` erzeugt: `node tools/build-v13.js`. Preise, technische Daten und Texte stehen dadurch als normales HTML in den Seiten. Von Hand gepflegt werden nur `version-13/css/site.css` und `version-13/js/site.js`; Texte und Aufbau der Seiten stehen in `tools/build-v13.js`. Nach Änderungen an Preisen oder Daten das Skript neu ausführen. Lokal über einen Webserver ansehen (`python3 -m http.server`), nicht per Doppelklick, weil die Seiten in Unterordnern liegen.
+
+## Version 14
+
+Wie Version 13 erzeugt: `node tools/build-v14.js` schreibt `version-14/index.html` aus `shared/data.js` und `shared/kit.js`. Von Hand gepflegt werden nur `version-14/css/site.css` und `version-14/js/site.js`.
+
+## Version 20 – fertiger Auftritt
+
+Alle Seiten werden erzeugt mit `node tools/build-v20.js` (aus `shared/data.js` und `shared/kit.js`; Texte, Einsatzbereiche, häufige Fragen und Aufbau stehen im Skript). Von Hand gepflegt werden nur `version-20/css/site.css` und `version-20/js/site.js`. Lokal über einen Webserver ansehen (`python3 -m http.server`), nicht per Doppelklick.
+
+- **Vorschau (Standard):** alle Seiten mit `noindex`, `robots.txt` sperrt Suchmaschinen.
+- **Livegang:** `LIVE=1 SITE=https://www.ihre-domain.ch/ node tools/build-v20.js` – entfernt `noindex`, setzt Canonical-Links, Sitemap und `robots.txt` auf die Domain. Den Inhalt von `version-20/` dann ins Hauptverzeichnis der Domain kopieren (die 404-Seite erwartet, dass sie unter `SITE` liegt).
+- **Fotos:** ausschliesslich eigene Aufnahmen, keine gelbe Bühne, nichts Wichtiges abgeschnitten. Zusätzlich zu den Bildern aus Version 13: `180-dach-2400` und `160-wohnblock-2400` (Titelbilder, aus IMG_9223 und IMG_6172), `einsatz-bauernhaus` (IMG_9065) und `werkhof-schild` (IMG_5605).
+- **Kontaktformular:** geht wie die Mietanfrage über FormSubmit an dieselben Adressen (Betreff «Kontakt Website: …»).
+- **Geprüft:** Desktop, Tablet und Handy; Funktionstests mit abgefangenem Versand; Barrierefreiheit mit axe-core (WCAG 2.1 AA, ohne Befund); HTML mit html-validate.
+- In `shared/booking.js` (Kalender: Rolle `group` statt `grid`) und `shared/reach.js` (Diagramm: Rolle `group` statt `img`) wurden zwei kleine Barrierefreiheits-Fehler behoben; die übrigen Versionen haben ihre eigenen Kopien und bleiben unverändert, bis man sie neu kopiert.
 
 ## Anfrageformular & E-Mails
 
@@ -53,5 +70,6 @@ Eigene Fotos wie in Version 5, aber mit einheitlicher Korrektur (ffmpeg: `normal
 
 ## Vor dem Livegang
 
-- `<meta name="robots" content="noindex, nofollow">` aus den HTML-Dateien entfernen, damit Google die Seite findet.
+- `<meta name="robots" content="noindex, nofollow">` aus den HTML-Dateien entfernen, damit Google die Seite findet (Version 20: mit `LIVE=1` neu erzeugen).
+- Version 20: In der Datenschutzerklärung den Hosting-Anbieter anpassen, falls die Seite nicht bei GitHub Pages liegt (`tools/build-v20.js`, Abschnitt `DATENSCHUTZ`).
 - Impressum und Datenschutz prüfen (Firmenname, UID-Nummer).

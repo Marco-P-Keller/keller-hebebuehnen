@@ -87,7 +87,7 @@
         var title = h('div', 'bk-month-title', MONTHS[m.getMonth()] + ' ' + m.getFullYear());
         title.id = 'bk-m-' + iso(m) + '-' + Math.random().toString(36).slice(2, 6);
         box.appendChild(title);
-        var grid = h('div', 'bk-grid'); grid.setAttribute('role', 'grid'); grid.setAttribute('aria-labelledby', title.id);
+        var grid = h('div', 'bk-grid'); grid.setAttribute('role', 'group'); grid.setAttribute('aria-labelledby', title.id);
         WD.forEach(function (w) { var c = h('div', 'bk-wd', w); c.setAttribute('aria-hidden', 'true'); grid.appendChild(c); });
         var offset = (m.getDay() + 6) % 7;
         for (var e = 0; e < offset; e++) grid.appendChild(h('div', 'bk-day bk-day--empty'));

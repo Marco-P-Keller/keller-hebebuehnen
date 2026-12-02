@@ -63,7 +63,7 @@
 
     /* ---------- Diagramm ---------- */
     var chart = h('div', 'rx-chart');
-    var svg = el('svg', { preserveAspectRatio: 'xMidYMid meet', viewBox: [-170, -YMAX * S - 30, XMAX * S + 230, YMAX * S + 150].join(' '), role: 'img', 'aria-label': 'Arbeitsbereiche der drei Hebebühnen: Arbeitshöhe über seitlichem Abstand' }, chart);
+    var svg = el('svg', { preserveAspectRatio: 'xMidYMid meet', viewBox: [-170, -YMAX * S - 30, XMAX * S + 230, YMAX * S + 150].join(' '), role: 'group', 'aria-label': 'Arbeitsbereiche der drei Hebebühnen: Arbeitshöhe über seitlichem Abstand' }, chart);
     var grid = el('g', { 'class': 'rx-grid' }, svg);
     for (var gx = 0; gx <= 11; gx++) el('line', { x1: gx * S, x2: gx * S, y1: 0, y2: -YMAX * S, 'class': gx % 2 ? 'rx-gl' : 'rx-gl rx-gl--major' }, grid);
     for (var gy = 0; gy <= 19; gy++) el('line', { x1: 0, x2: XMAX * S, y1: -gy * S, y2: -gy * S, 'class': gy % 2 ? 'rx-gl' : 'rx-gl rx-gl--major' }, grid);
