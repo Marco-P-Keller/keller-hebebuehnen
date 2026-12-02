@@ -80,9 +80,9 @@ h3 { font-size: 1.3125rem; font-weight: 600; line-height: 1.2; letter-spacing: -
 .nav nav a:hover { opacity: 1; }
 
 /* Titel */
-.hero { padding: clamp(48px, 8vw, 96px) 0 0; text-align: center; overflow: hidden; }
+.hero { padding: clamp(48px, 8vw, 96px) 0 clamp(56px, 8vw, 104px); text-align: center; overflow: hidden; }
 .hero-shot { width: min(520px, 86vw); margin: clamp(40px, 6vw, 72px) auto 0; }
-.hero-shot img { width: 100%; border-radius: 28px 28px 0 0; }
+.hero-shot img { width: 100%; border-radius: 28px; }
 @media (prefers-reduced-motion: no-preference) {
   .hero h1, .hero .sub, .hero .actions, .hero-shot { animation: rise .9s cubic-bezier(.2, .7, .2, 1) both; }
   .hero .sub { animation-delay: .12s; }
@@ -218,7 +218,6 @@ h3 { font-size: 1.3125rem; font-weight: 600; line-height: 1.2; letter-spacing: -
   .nav nav { display: none; }
   .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 30px 14px; }
   .zoom img, .hero-shot img { border-radius: 20px; }
-  .hero-shot img { border-radius: 20px 20px 0 0; }
   .thumbs img { height: 64px; border-radius: 10px; }
   .spec-cols { columns: 1; }
   .prices, .steps { grid-template-columns: minmax(0, 1fr); }
