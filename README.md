@@ -1,6 +1,6 @@
 # Keller Immo AG – Website Vermietung Hebebühnen
 
-Website für die Vermietung der drei Hebebühnen (Manitou 180 ATJ, Manitou 160 ATJ, Hinowa Goldlift 14.70): der fertige Auftritt (Version 20) und vierzehn Entwürfe.
+Website für die Vermietung der drei Hebebühnen (Manitou 180 ATJ, Manitou 160 ATJ, Hinowa Goldlift 14.70): der fertige Auftritt (Version 20), die rechtlich überarbeitete Fassung im Stil von Version 14 (Version 21) und vierzehn Entwürfe.
 
 | Ordner | Entwurf |
 |---|---|
@@ -18,6 +18,7 @@ Website für die Vermietung der drei Hebebühnen (Manitou 180 ATJ, Manitou 160 A
 | `version-12/` | Berater – Titelbereich in Logo-Rostrot mit einem Satz zum Ausfüllen (Höhe, Abstand, Zufahrt, Personen → günstigste passende Bühne), Katalog, Anfrage in drei Schritten; Schriften Besley und Libre Franklin |
 | `version-13/` | Kompletter Auftritt – mehrseitig wie eine fertige Firmen-Website: Startseite, je eine Seite pro Bühne (Fotos, Arbeitsdiagramm, Datenblatt zum Drucken, Preisrechner), Mietanfrage, Impressum, Datenschutz; Schrift IBM Plex Sans lokal eingebunden |
 | `version-14/` | Weniger – aufs Wesentliche reduziert: eine Seite, eine Sache pro Abschnitt, Weiss/Hellgrau/Schwarz, Rostrot nur für Knöpfe und Links; je Bühne ein Kapitel («Die Höchste/Stärkste/Schmale»), Vergleich, Preistafel, kurze Anfrage; Systemschrift, nichts wird nachgeladen |
+| `version-21/` | **Weniger – mit allem** – Gestaltung von Version 14, Inhalte von Version 20: ruhige Startseite («Hoch hinaus.», je Bühne ein Kapitel, Vergleich, Preistafel, Anfrage), dazu je Bühne eine eigene Seite (Fotos, ziehbares Reichweiten-Diagramm nur für diese Bühne, Einsatz, Gut zu wissen, Datenblatt zum Drucken, Preisrechner), Vergleich mit Bühnenfinder, Reichweite aller Bühnen und Datentabelle, Einsatzbereiche, Preise, Service, häufige Fragen, Kontakt mit Formular, Impressum, Datenschutz; Telefonnummer überall anrufbar, auf dem Handy Leiste «Anrufen / Anfragen»; Preise inkl. MwSt.; Systemschrift |
 | `version-20/` | **Fertiger Auftritt** – mehrseitig wie die Website eines grossen Unternehmens: Startseite, Mietpark (Bühnenfinder, Reichweiten-Diagramm, Vergleich), eine Seite pro Bühne (Galerie, Mietbox mit Preisrechner, Arbeitsdiagramm, Datenblatt zum Drucken), Einsatzbereiche, Preise mit Rechner, Service (Transport, Ablauf, Sicherheit nach Suva, Versicherung), Häufige Fragen, Unternehmen, Kontakt mit Formular, Mietanfrage, Impressum, Datenschutz, 404, Sitemap; Schrift Archivo lokal eingebunden |
 
 Jeder Ordner ist eigenständig (HTML, CSS, JS, Logo) und kann direkt auf einen Webserver kopiert werden. `shared/` enthält die gemeinsamen Quelldateien (Daten, Zeichnungen, Formular); nach Änderungen dort in die `js/`-Ordner der Versionen kopieren.
@@ -44,6 +45,16 @@ Alle Seiten werden erzeugt mit `node tools/build-v20.js` (aus `shared/data.js` u
 - **Kontaktformular:** geht wie die Mietanfrage über FormSubmit an dieselben Adressen (Betreff «Kontakt Website: …»).
 - **Geprüft:** Desktop, Tablet und Handy; Funktionstests mit abgefangenem Versand; Barrierefreiheit mit axe-core (WCAG 2.1 AA, ohne Befund); HTML mit html-validate.
 - In `shared/booking.js` (Kalender: Rolle `group` statt `grid`) und `shared/reach.js` (Diagramm: Rolle `group` statt `img`) wurden zwei kleine Barrierefreiheits-Fehler behoben; die übrigen Versionen haben ihre eigenen Kopien und bleiben unverändert, bis man sie neu kopiert.
+
+## Version 21 – «Weniger», mit allem
+
+Alle Seiten werden erzeugt mit `node tools/build-v21.js` (aus `shared/data.js` und `shared/kit.js`; Texte, Einsatzbereiche, häufige Fragen, Impressum und Datenschutz stehen im Skript). Von Hand gepflegt werden nur `version-21/css/site.css` und `version-21/js/site.js`. Die Fotos kopiert das Skript aus `version-20/assets/`. Lokal über einen Webserver ansehen (`python3 -m http.server`).
+
+- **Vorschau (Standard):** alle Seiten mit `noindex`, `robots.txt` sperrt Suchmaschinen. **Livegang:** `LIVE=1 SITE=https://www.ihre-domain.ch/ node tools/build-v21.js`.
+- **Preise:** überall inkl. 8.1 % MwSt. (Preisbekanntgabeverordnung, weil sich das Angebot auch an Privatpersonen richtet); der Preis exkl. MwSt. steht für Geschäftskunden dabei. Die Werte in `shared/data.js` bleiben Nettopreise, das Skript rechnet auf 5 Rappen gerundet um.
+- **Rechtliches:** Impressum mit Vertragsschluss (Anfrage unverbindlich, Vertrag mit Bestätigung der Offerte), Preisangaben, Marken- und Haftungshinweis. Datenschutzerklärung nach DSG mit Hosting (GitHub Pages), FormSubmit, Gmail, Keller Holzbau AG als Empfängerin, Bekanntgabe ins Ausland (Art. 17 DSG), Aufbewahrung, Rechten und EDÖB. Die Einwilligung im Formular nennt die Übermittlung ins Ausland ausdrücklich und wird im Mailtext festgehalten.
+- **Gemeinsame Dateien:** `shared/reach.js` kann jetzt nur ausgewählte Bühnen zeigen (`ids`, `start`); `shared/booking.js` liefert den Tagespreis inkl. MwSt. (`rateGross`), nennt in der Eingangsbestätigung den Preis inkl. und exkl. MwSt. und hält die Einwilligung fest. Beides ist rückwärtsverträglich; die übrigen Versionen haben eigene Kopien.
+- **Geprüft:** Handy, Tablet und Desktop; Funktionstests mit abgefangenem Versand (Anfrage, Kontakt, Rechner, Vorauswahl aus den Bühnenseiten, Menü, Leiste unten); axe-core (WCAG 2.1 AA) ohne Befund auf allen Seiten; html-validate ohne Befund; Druckansicht des Datenblatts.
 
 ## Anfrageformular & E-Mails
 
@@ -72,4 +83,4 @@ Eigene Fotos wie in Version 5, aber mit einheitlicher Korrektur (ffmpeg: `normal
 
 - `<meta name="robots" content="noindex, nofollow">` aus den HTML-Dateien entfernen, damit Google die Seite findet (Version 20: mit `LIVE=1` neu erzeugen).
 - Version 20: In der Datenschutzerklärung den Hosting-Anbieter anpassen, falls die Seite nicht bei GitHub Pages liegt (`tools/build-v20.js`, Abschnitt `DATENSCHUTZ`).
-- Impressum und Datenschutz prüfen (Firmenname, UID-Nummer).
+- Impressum und Datenschutz prüfen (Firmenname, UID-Nummer). Version 21: MWST-Nummer (CHE-145.302.573 MWST, laut UID-Register aktiv seit 12.06.2012) und Verwaltungsrat (Stefan Keller, Einzelunterschrift) sind eingetragen. Noch offen, weil nirgends öffentlich: Mietbedingungen (AGB) und feste Löschfristen für Anfragen – beides muss die Keller Immo AG festlegen. Hosting-Angabe beim Umzug anpassen (`tools/build-v21.js`, Konstanten `UID`/`MWST_NR`/`VR` und Abschnitte `IMPRESSUM` und `DATENSCHUTZ`).

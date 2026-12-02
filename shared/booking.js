@@ -25,6 +25,9 @@
   function fmtNum(d) { return ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear(); }
   function fmtAria(d) { return WD_LONG[d.getDay()] + ', ' + d.getDate() + '. ' + MONTHS[d.getMonth()] + ' ' + d.getFullYear(); }
   function h(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+  /* Preis inkl. MwSt., auf 5 Rappen gerundet */
+  function withVat(n) { return Math.round(n * (1 + K.CONFIG.vatRate) * 20) / 20; }
+  function vatPct() { return (K.CONFIG.vatRate * 100).toFixed(1) + ' %'; }
 
   var ICON_PREV = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
   var ICON_NEXT = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
@@ -247,6 +250,7 @@
         days: range.days ? range.days + (range.days === 1 ? ' Tag' : ' Tage') : '–',
         period: range.start ? fmtNum(range.start) + (range.days > 1 ? ' – ' + fmtNum(range.end) : '') : 'Noch kein Datum',
         rate: est ? 'CHF ' + K.chf(est.rate) + ' / Tag' : (m ? 'ab CHF ' + K.chf(m.priceLong) + ' / Tag' : '–'),
+        rateGross: est ? 'CHF ' + K.chf(withVat(est.rate), true) + ' / Tag' : (m ? 'ab CHF ' + K.chf(withVat(m.priceLong), true) + ' / Tag' : '–'),
         net: est ? 'CHF ' + K.chf(est.net) : 'Noch offen',
         vat: est ? 'CHF ' + K.chf(est.vat, true) : '–',
         gross: est ? 'CHF ' + K.chf(est.gross, true) : '–',
@@ -343,7 +347,7 @@
         _replyto: val('email'),
         _autoresponse: 'Guten Tag ' + val('name') + '\n\nVielen Dank für Ihre Anfrage – sie ist bei uns eingegangen.\n\n' +
           'Hebebühne: ' + m.brand + ' ' + m.name + '\nZeitraum: ' + fmtLong(r.start) + ' – ' + fmtLong(r.end) + ' (' + r.days + (r.days === 1 ? ' Tag' : ' Tage') + ')\n' +
-          'Richtpreis: CHF ' + K.chf(est.net) + ' exkl. MwSt. (ohne Treibstoff und Transport)\nEinsatzort: ' + val('einsatzort') + '\n\n' +
+          'Richtpreis: CHF ' + K.chf(est.gross, true) + ' inkl. ' + vatPct() + ' MwSt. (CHF ' + K.chf(est.net) + ' exkl. MwSt.), ohne Treibstoff und Transport\nEinsatzort: ' + val('einsatzort') + '\n\n' +
           'Wir prüfen die Verfügbarkeit und melden uns so rasch wie möglich bei Ihnen. Diese Nachricht bestätigt den Eingang Ihrer Anfrage und ist noch keine Reservation.\n\n' +
           'Freundliche Grüsse\n' + cfg.company + ' – ' + cfg.tagline + '\n' + cfg.operator + ', ' + cfg.street + ', ' + cfg.city + '\nTel. ' + cfg.phone + ' · ' + cfg.email,
         'Maschine': m.brand + ' ' + m.name + ' (' + m.type + ', ' + m.workHeight.toFixed(2) + ' m Arbeitshöhe)',
@@ -351,7 +355,7 @@
         'Mietende': fmtLong(r.end),
         'Mietdauer': r.days + (r.days === 1 ? ' Tag' : ' Tage'),
         'Richtpreis exkl. MwSt.': 'CHF ' + K.chf(est.net) + ' (' + r.days + ' × CHF ' + K.chf(est.rate) + ')',
-        'Richtpreis inkl. 8.1 % MwSt.': 'CHF ' + K.chf(est.gross, true) + ' (exkl. Treibstoff und Transport)',
+        'Richtpreis inkl. 8.1 % MwSt.': 'CHF ' + K.chf(est.gross, true) + ' (' + r.days + ' × CHF ' + K.chf(withVat(est.rate), true) + ', exkl. Treibstoff und Transport)',
         'Transport': transport ? transport.value : '–',
         'Einsatzort': val('einsatzort'),
         'Name': val('name'),
@@ -359,6 +363,7 @@
         'email': val('email'),
         'Telefon': val('telefon'),
         'Nachricht': val('nachricht') || '–',
+        'Datenschutz': f.elements.datenschutz ? (f.elements.datenschutz.checked ? 'Einwilligung erteilt' : '–') : '–',
         'Gesendet von': location.href.split('#')[0]
       };
     }

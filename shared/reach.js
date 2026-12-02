@@ -4,7 +4,9 @@
    Ein ziehbarer Punkt (oder zwei Schieberegler) prüft, welche Bühne einen
    Arbeitspunkt erreicht: Arbeitshöhe + seitlicher Abstand ab Drehmitte.
 
-   KReach.create(container, { onRequest(id) })
+   KReach.create(container, { onRequest(id), ids: ['atj180'], start: [x, y] })
+   ids (optional): nur diese Bühnen zeigen, z. B. auf der Seite einer Bühne.
+   start (optional): Arbeitspunkt beim Laden [seitlich, Höhe] in m.
    Benötigt data.js (window.KELLER).
    ========================================================================= */
 (function () {
@@ -55,15 +57,20 @@
   function create(root, opts) {
     opts = opts || {};
     var id = 'rx' + (++uid);
-    var state = { x: 6, y: 9, persons: 1 };
-    var M = K.MACHINES;
+    var ALL = ['atj180', 'atj160', 'goldlift'];
+    var IDS = opts.ids && opts.ids.length ? ALL.filter(function (x) { return opts.ids.indexOf(x) >= 0; }) : ALL;
+    var single = IDS.length === 1 ? K.byId(IDS[0]) : null;
+    var state = { x: opts.start ? opts.start[0] : 6, y: opts.start ? opts.start[1] : 9, persons: 1 };
+    /* Personenwahl nur, wenn sie etwas ändert: mehrere Bühnen oder eine Bühne mit zweitem Diagramm */
+    var maxP = single ? single.persons : 3;
+    var showPersons = !single || !!single.envelope2;
 
     root.classList.add('rx');
     root.innerHTML = '';
 
     /* ---------- Diagramm ---------- */
     var chart = h('div', 'rx-chart');
-    var svg = el('svg', { preserveAspectRatio: 'xMidYMid meet', viewBox: [-170, -YMAX * S - 30, XMAX * S + 230, YMAX * S + 150].join(' '), role: 'group', 'aria-label': 'Arbeitsbereiche der drei Hebebühnen: Arbeitshöhe über seitlichem Abstand' }, chart);
+    var svg = el('svg', { preserveAspectRatio: 'xMidYMid meet', viewBox: [-170, -YMAX * S - 30, XMAX * S + 230, YMAX * S + 150].join(' '), role: 'group', 'aria-label': single ? 'Arbeitsbereich der ' + single.brand + ' ' + single.name + ': Arbeitshöhe über seitlichem Abstand' : 'Arbeitsbereiche der drei Hebebühnen: Arbeitshöhe über seitlichem Abstand' }, chart);
     var grid = el('g', { 'class': 'rx-grid' }, svg);
     for (var gx = 0; gx <= 11; gx++) el('line', { x1: gx * S, x2: gx * S, y1: 0, y2: -YMAX * S, 'class': gx % 2 ? 'rx-gl' : 'rx-gl rx-gl--major' }, grid);
     for (var gy = 0; gy <= 19; gy++) el('line', { x1: 0, x2: XMAX * S, y1: -gy * S, y2: -gy * S, 'class': gy % 2 ? 'rx-gl' : 'rx-gl rx-gl--major' }, grid);
@@ -77,7 +84,8 @@
     /* Flächen (grösste zuerst) */
     var shapes = {};
     var layer = el('g', { 'class': 'rx-shapes' }, svg);
-    ['atj180', 'atj160', 'goldlift'].forEach(function (mid, i) {
+    ALL.forEach(function (mid, i) {
+      if (IDS.indexOf(mid) < 0) return;
       var g = el('g', { 'class': 'rx-shape rx-shape--' + (i + 1), 'data-id': mid }, layer);
       var p = el('path', { d: pathOf(K.byId(mid).envelope), 'class': 'rx-fill' }, g);
       var o = el('path', { d: pathOf(K.byId(mid).envelope), 'class': 'rx-line', pathLength: 1 }, g);
@@ -105,10 +113,10 @@
       '<input class="rx-range" id="' + id + '-y" type="range" min="0" max="19" step="0.1" data-in="y"></div>' +
       '<div class="rx-ctrl"><label for="' + id + '-x">Seitlicher Abstand <output data-out="x"></output></label>' +
       '<input class="rx-range" id="' + id + '-x" type="range" min="0" max="11" step="0.1" data-in="x"></div>' +
-      '<div class="rx-ctrl"><span class="rx-label" id="' + id + '-p">Personen im Korb</span>' +
-      '<div class="rx-seg" role="radiogroup" aria-labelledby="' + id + '-p">' +
-        [1, 2, 3].map(function (n) { return '<label><input type="radio" name="' + id + '-persons" value="' + n + '"' + (n === 1 ? ' checked' : '') + '><span>' + n + '</span></label>'; }).join('') +
-      '</div></div>' +
+      (showPersons ? '<div class="rx-ctrl"><span class="rx-label" id="' + id + '-p">Personen im Korb</span>' +
+      '<div class="rx-seg" role="radiogroup" aria-labelledby="' + id + '-p" style="grid-template-columns: repeat(' + maxP + ', 1fr)">' +
+        [1, 2, 3].slice(0, maxP).map(function (n) { return '<label><input type="radio" name="' + id + '-persons" value="' + n + '"' + (n === 1 ? ' checked' : '') + '><span>' + n + '</span></label>'; }).join('') +
+      '</div></div>' : '') +
       '<ul class="rx-results" aria-live="polite"></ul>' +
       '<p class="rx-note">Arbeitshöhe = Plattformhöhe + 2 m. Abstand gemessen ab Drehmitte der Bühne – die Bühnen drehen 350° bzw. 360°. Richtwerte gemäss Lastdiagrammen der Hersteller; im Zweifel beraten wir Sie gerne.</p>';
     root.appendChild(chart);
@@ -118,7 +126,8 @@
     var outY = side.querySelector('[data-out="y"]'), outX = side.querySelector('[data-out="x"]');
     var list = side.querySelector('.rx-results');
     var items = {};
-    ['atj180', 'atj160', 'goldlift'].forEach(function (mid, i) {
+    ALL.forEach(function (mid, i) {
+      if (IDS.indexOf(mid) < 0) return;
       var m = K.byId(mid);
       var li = h('li', 'rx-item rx-item--' + (i + 1));
       li.innerHTML = '<span class="rx-key" aria-hidden="true"></span><span class="rx-iname"><b>' + m.name + '</b> ' + m.brand + '</span>' +

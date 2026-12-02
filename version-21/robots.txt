@@ -1,0 +1,3 @@
+# Vorschau: nicht indexieren. Für den Livegang mit LIVE=1 neu erzeugen.
+User-agent: *
+Disallow: /
