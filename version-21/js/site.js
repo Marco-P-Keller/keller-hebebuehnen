@@ -54,6 +54,32 @@
     setTimeout(go, 400);
   }
 
+  /* Übergang vom Senden zur Danke-Meldung: Knopf zeigt kurz «Gesendet» mit
+     Häkchen, das Formular blendet aus, dann Sprung (während nichts zu sehen
+     ist) und die Meldung blendet mit gezeichnetem Häkchen ein. Bei «Bewegung
+     reduzieren» ohne Pausen und Animationen. */
+  function toThanks(formEl, thanksEl, btn) {
+    var label = btn.querySelector('span:not(.spinner)'), text = label ? label.textContent : '';
+    var calm = T.reduce;
+    btn.disabled = true; btn.classList.add('is-sent');
+    if (label) label.textContent = 'Gesendet';
+    setTimeout(function () {
+      formEl.classList.add('is-leaving');
+      setTimeout(function () {
+        formEl.hidden = true; formEl.classList.remove('is-leaving');
+        btn.disabled = false; btn.classList.remove('is-sent');
+        if (label) label.textContent = text;
+        thanksEl.classList.remove('is-in');
+        thanksEl.classList.add('is-entering');
+        thanksEl.hidden = false;
+        showThanks(thanksEl);
+        requestAnimationFrame(function () {
+          requestAnimationFrame(function () { thanksEl.classList.remove('is-entering'); thanksEl.classList.add('is-in'); });
+        });
+      }, calm ? 0 : 300);
+    }, calm ? 0 : 650);
+  }
+
   $$('[data-year]').forEach(function (n) { n.textContent = new Date().getFullYear(); });
   if (T && $('[data-lb]')) T.lightbox();
   $$('[data-print]').forEach(function (b) { b.addEventListener('click', function () { window.print(); }); });
@@ -232,12 +258,11 @@
       onSuccess: function (p) {
         $('[data-success-text]').innerHTML = 'Ihre Anfrage für die <b>' + escHtml(p['Maschine'].split(' (')[0]) + '</b> vom ' + escHtml(p['Mietbeginn']) + ' bis ' + escHtml(p['Mietende']) +
           ' ist bei uns. Eine Eingangsbestätigung geht an ' + escHtml(p['email']) + ', die Offerte folgt. Fragen? <a href="' + cfg.phoneHref + '">' + cfg.phone + '</a>';
-        form.hidden = true; thanks.hidden = false;
-        showThanks(thanks);
+        toThanks(form, thanks, form.querySelector('[type="submit"]'));
       }
     });
     bf.update();
-    $('[data-success-reset]').addEventListener('click', function () { bf.reset(); thanks.hidden = true; form.hidden = false; });
+    $('[data-success-reset]').addEventListener('click', function () { bf.reset(); thanks.hidden = true; thanks.classList.remove('is-in'); form.hidden = false; });
 
     /* «Anfragen» bei einer Bühne: Bühne vorwählen, zum Formular */
     d.addEventListener('click', function (e) {
@@ -328,8 +353,7 @@
       };
       var done = function () {
         $('[data-csuccess-text]').textContent = 'Wir melden uns so rasch wie möglich. Eine Eingangsbestätigung geht an ' + payload.email + '.';
-        cf.hidden = true; cdone.hidden = false;
-        showThanks(cdone);
+        toThanks(cf, cdone, cbtn);
       };
       if (payload._honey) { done(); return; }
       var mailto = 'mailto:' + cfg.inquiryTo + '?cc=' + encodeURIComponent(cfg.inquiryCc) + '&subject=' + encodeURIComponent(payload._subject) + '&body=' + encodeURIComponent(payload.Nachricht + '\n\n' + name + '\n' + payload.email + '\n' + payload.Telefon);
@@ -379,7 +403,7 @@
     });
     $('[data-creset]').addEventListener('click', function () {
       cf.reset(); status('', ''); $$('.is-invalid', cf).forEach(clrErr);
-      cdone.hidden = true; cf.hidden = false;
+      cdone.hidden = true; cdone.classList.remove('is-in'); cf.hidden = false;
       var f0 = $('select, input', cf); if (f0) f0.focus();
     });
   }

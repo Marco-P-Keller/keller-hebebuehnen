@@ -797,6 +797,7 @@ ${chapters}
         </form>
 
         <div class="thanks" data-success hidden tabindex="-1">
+          <svg class="thanks-check" viewBox="0 0 52 52" aria-hidden="true" focusable="false"><circle cx="26" cy="26" r="24"/><path d="M15 27l7.5 7.5L37 19"/></svg>
           <h3>Danke.</h3>
           <p data-success-text>Wir melden uns so rasch wie möglich.</p>
           <button class="more" type="button" data-success-reset>Weitere Anfrage stellen</button>
@@ -1349,6 +1350,7 @@ function pageContact() {
           </div>
         </form>
         <div class="thanks" data-csuccess hidden tabindex="-1">
+          <svg class="thanks-check" viewBox="0 0 52 52" aria-hidden="true" focusable="false"><circle cx="26" cy="26" r="24"/><path d="M15 27l7.5 7.5L37 19"/></svg>
           <h3>Danke.</h3>
           <p data-csuccess-text>Wir melden uns so rasch wie möglich bei Ihnen.</p>
           <button class="more" type="button" data-creset>Weitere Nachricht senden</button>

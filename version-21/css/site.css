@@ -310,6 +310,28 @@ h3 { font-size: 1.3125rem; font-weight: 600; line-height: 1.2; letter-spacing: -
 .thanks h3 { font-size: clamp(2.5rem, 2rem + 3vw, 4rem); letter-spacing: -.03em; }
 .thanks p { max-width: 30em; margin: 14px auto 22px; color: var(--ink-2); }
 .thanks a { color: var(--rust); }
+/* Übergang Senden → Danke: Knopf «Gesendet» mit Häkchen, Formular blendet aus,
+   der Inhalt der Danke-Meldung schwebt ein (nicht der Block selbst, sonst
+   stimmt die Sprungposition nicht) und das Häkchen im Kreis zeichnet sich
+   (site.js: toThanks) */
+.thanks-check { display: block; width: 60px; height: 60px; margin: 0 auto 18px; fill: none; stroke: var(--rust); stroke-linecap: round; stroke-linejoin: round; }
+.thanks-check circle { stroke-width: 2.5; }
+.thanks-check path { stroke-width: 3.5; }
+.pill.is-sent .spinner { display: block; width: 7px; height: 13px; margin: -4px 2px 0 6px; border: solid #fff; border-width: 0 2.5px 2.5px 0; border-radius: 0; animation: none; transform: rotate(45deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .form { transition: opacity .3s ease, transform .3s ease; }
+  .form.is-leaving { opacity: 0; transform: translateY(-10px); }
+  .thanks > * { transition: opacity .5s ease, transform .5s cubic-bezier(.2, .8, .2, 1); }
+  .thanks > :nth-child(2) { transition-delay: .06s; }
+  .thanks > :nth-child(3) { transition-delay: .12s; }
+  .thanks > :nth-child(4) { transition-delay: .18s; }
+  .thanks.is-entering > * { opacity: 0; transform: translateY(14px); transition: none; }
+  .thanks-check circle { stroke-dasharray: 151; stroke-dashoffset: 151; transform: rotate(-90deg); transform-origin: 50% 50%; }
+  .thanks-check path { stroke-dasharray: 34; stroke-dashoffset: 34; }
+  .thanks.is-in .thanks-check circle { animation: thanks-draw .6s cubic-bezier(.65, 0, .35, 1) .15s forwards; }
+  .thanks.is-in .thanks-check path { animation: thanks-draw .35s cubic-bezier(.65, 0, .35, 1) .65s forwards; }
+  @keyframes thanks-draw { to { stroke-dashoffset: 0; } }
+}
 
 /* Anrufen */
 .call-num { margin-top: 18px; font-size: min(clamp(2.5rem, 1.4rem + 6.2vw, 6rem), 11.4vw); font-weight: 600; line-height: 1.05; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
