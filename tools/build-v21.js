@@ -47,6 +47,20 @@ const K = win.KELLER, T = win.KKit, C = K.CONFIG, M = K.MACHINES;
 });
 
 /* ---------- Helfer ---------- */
+/* Versionsnummer für CSS und JS (Inhalts-Prüfsumme). GitHub Pages lässt Browser
+   Dateien 10 Minuten zwischenspeichern; ohne Nummer liefen nach einer
+   Veröffentlichung neue Seiten mit alten Skripten. */
+const assetVer = (() => {
+  const seen = {};
+  return f => {
+    if (!seen[f]) {
+      const base = path.basename(f);
+      const src = /^site\./.test(base) ? path.join(PREVIEW, f) : path.join(REPO, 'shared', base);
+      seen[f] = require('crypto').createHash('sha1').update(fs.readFileSync(src)).digest('hex').slice(0, 8);
+    }
+    return seen[f];
+  };
+})();
 const esc = s => String(s).replace(/&(?!(nbsp|amp|shy|thinsp);)/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const plain = s => String(s).replace(/&nbsp;/g, ' ').replace(/&shy;/g, '').replace(/<[^>]+>/g, '');
 const m2 = n => Number(n).toFixed(2);
@@ -468,7 +482,7 @@ function layout(o) {
   <link rel="apple-touch-icon" href="${r}assets/apple-touch-icon.png">
   <link rel="manifest" href="${r}site.webmanifest">
   ${o.preload || ''}
-  ${css.map(f => `<link rel="stylesheet" href="${r}${f}">`).join('\n  ')}
+  ${css.map(f => `<link rel="stylesheet" href="${r}${f}?v=${assetVer(f)}">`).join('\n  ')}
   ${(o.ld || []).map(d => `<script type="application/ld+json">${JSON.stringify(d)}</script>`).join('\n  ')}
 </head>
 <body class="${o.cls}">
@@ -479,7 +493,7 @@ ${o.local || ''}
 ${o.body}
   </main>
   ${footer(r, o.trail)}
-  ${js.map(f => `<script src="${r}${f}" defer></script>`).join('\n  ')}
+  ${js.map(f => `<script src="${r}${f}?v=${assetVer(f)}" defer></script>`).join('\n  ')}
 </body>
 </html>
 `;
