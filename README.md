@@ -65,6 +65,8 @@ Zwei Versandwege (Einstellung in `shared/data.js`):
 1. **Google Apps Script** (`appsScriptUrl`, bevorzugt): gestaltete HTML-Mails, versendet aus dem Konto marco.p.keller@gmail.com. Code: `backend/apps-script.gs` (Projekt „Keller Hebebühnen – Anfragen“ im Google-Konto). Bereitstellen als Web-App (Ausführen als: Ich, Zugriff: Jeder) und die `/exec`-URL bei `appsScriptUrl` eintragen.
 2. **FormSubmit** (`formEndpoint`, Ersatz – aktiv, solange `appsScriptUrl` leer ist): aktiviert für marco.p.keller@gmail.com, Kopie an Stefan, Vorlage „box“, Text-Bestätigung an den Kunden.
 
+FormSubmit muss **für jede Domain einzeln freigeschaltet** werden: Die erste Anfrage von einer neuen Adresse löst eine Mail «Action Required: Activate FormSubmit on …» an marco.p.keller@gmail.com aus, bis zum Klick auf «Activate Form» scheitert jede Anfrage. FormSubmit antwortete am 3. Dezember 2026 erst nach 30–50 Sekunden. Darum zeigt der Knopf «Wird gesendet …», nach `sendHint` (3 s) erscheint ein Hinweis, und erst nach `sendLimit` (90 s) gibt die Seite auf und zeigt E-Mail und Telefon als Ausweg.
+
 ## Fotos (Version 5)
 
 `version-5/assets/img/` enthält WebP-Bilder in mehreren Breiten, erzeugt aus den Originalen im (nicht versionierten) Ordner `Fotos/`. Die Originale haben eine EXIF-Drehung; beim Umrechnen deshalb über ffmpeg gehen (dreht korrekt), nicht direkt mit `cwebp`.
