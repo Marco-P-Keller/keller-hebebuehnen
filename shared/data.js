@@ -28,6 +28,10 @@
        (Kennung statt E-Mail-Adresse), Kopie an stefan@keller-holzbau.ch. */
     formEndpoint: 'https://formsubmit.co/ajax/364e41efe9791e42e9e6a31193586875',
     formCc: 'stefan@keller-holzbau.ch',
+    /* FormSubmit antwortet zeitweise erst nach 30–50 s: Hinweis nach 3 s,
+       aufgeben erst nach 90 s (in Millisekunden). */
+    sendHint: 3000,
+    sendLimit: 90000,
 
     vatRate: 0.081,          /* Schweizer MwSt. seit 1.1.2024 */
     deductible: 1000,        /* Versicherung Selbstbehalt CHF */

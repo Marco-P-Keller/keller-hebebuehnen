@@ -71,6 +71,7 @@
 .bk-status:empty { display: none; }
 .bk-status--error { padding: 12px 16px; border-radius: var(--bk-radius); background: var(--bk-accent-soft); color: var(--bk-accent); font-weight: 500; }
 .bk-status a { font-weight: 700; color: inherit; }
+.bk-status--wait { color: inherit; opacity: .8; }
 .spinner { display: none; width: 18px; height: 18px; border-radius: 50%; border: 2.5px solid rgba(255, 255, 255, .4); border-top-color: #fff; animation: kit-spin .7s linear infinite; }
 .is-sending .spinner { display: block; }
 @keyframes kit-spin { to { transform: rotate(360deg); } }

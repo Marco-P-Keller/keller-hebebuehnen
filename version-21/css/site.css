@@ -295,6 +295,7 @@ h3 { font-size: 1.3125rem; font-weight: 600; line-height: 1.2; letter-spacing: -
 .send-note { font-size: .8125rem; line-height: 1.45; color: var(--ink-2); text-align: center; }
 .bk-status--error { padding: 14px 18px; border: 1px solid var(--rust); border-radius: 12px; background: #fff; color: var(--ink); }
 .bk-status--error a { color: var(--rust); }
+.bk-status--wait { font-size: .875rem; line-height: 1.45; font-weight: 500; color: var(--ink); text-align: center; opacity: 1; }
 .bk-error { justify-content: flex-start; }
 .bk-sum-arrow { font-size: 0; }
 .bk-sum-arrow::after { content: '–'; font-size: 1rem; }

@@ -267,6 +267,7 @@
   var cf = $('[data-contact]');
   if (cf) {
     var cst = $('[data-cstatus]'), cdone = $('[data-csuccess]'), cbtn = cf.querySelector('[type="submit"]');
+    var clabel = cbtn.querySelector('span:not(.spinner)'), clabelText = clabel ? clabel.textContent : '', cjob = null;
     var cval = function (nm) { var el = cf.elements[nm]; return el ? String(el.value || '').trim() : ''; };
     var setErr = function (w, msg) {
       w.classList.add('is-invalid');
@@ -294,6 +295,7 @@
     cf.addEventListener('change', function (e) { var w = e.target.closest('[data-cfield]'); if (w && w.classList.contains('is-invalid')) check(w); });
     cf.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (cjob) return;
       status('', '');
       var first = null;
       $$('[data-cfield]', cf).forEach(function (w) { if (!check(w) && !first) first = w; });
@@ -319,24 +321,39 @@
       };
       if (payload._honey) { done(); return; }
       var mailto = 'mailto:' + cfg.inquiryTo + '?cc=' + encodeURIComponent(cfg.inquiryCc) + '&subject=' + encodeURIComponent(payload._subject) + '&body=' + encodeURIComponent(payload.Nachricht + '\n\n' + name + '\n' + payload.email + '\n' + payload.Telefon);
+      /* FormSubmit braucht zeitweise 30–50 Sekunden: Hinweis zeigen, erst nach
+         cfg.sendLimit aufgeben, Sendezustand in jedem Fall beenden. */
+      var job = cjob = {};
       cbtn.disabled = true; cf.classList.add('is-sending'); cbtn.setAttribute('aria-busy', 'true');
+      if (clabel) clabel.textContent = 'Wird gesendet …';
       var ctrl = window.AbortController ? new AbortController() : null;
-      var timeout = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
+      var hint = setTimeout(function () {
+        if (cjob === job) status('wait', 'Einen Moment bitte. Das Senden kann bis zu einer Minute dauern. Bitte lassen Sie diese Seite offen.');
+      }, cfg.sendHint || 3000);
+      var timeout = setTimeout(function () { if (ctrl) ctrl.abort(); fail(new Error('Zeitlimit erreicht')); }, cfg.sendLimit || 90000);
+      var end = function () {
+        if (cjob !== job) return false;
+        cjob = null;
+        clearTimeout(hint); clearTimeout(timeout);
+        cf.classList.remove('is-sending'); cbtn.disabled = false; cbtn.removeAttribute('aria-busy');
+        if (clabel) clabel.textContent = clabelText;
+        status('', '');
+        return true;
+      };
+      var fail = function (err) {
+        if (!end()) return;
+        if (window.console && err) console.warn('Nachricht nicht gesendet:', err.message || err);
+        status('error', 'Die Nachricht konnte gerade nicht gesendet werden. <a href="' + mailto + '">Per E-Mail-Programm senden</a> oder rufen Sie uns an: <a href="' + cfg.phoneHref + '">' + cfg.phone + '</a>.');
+      };
       fetch(cfg.formEndpoint, {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(payload), signal: ctrl ? ctrl.signal : undefined
       }).then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (j) { return { ok: res.ok, j: j }; });
       }).then(function (r) {
-        clearTimeout(timeout);
-        if (!(r.ok && (r.j.success === true || r.j.success === 'true'))) throw new Error('Versand fehlgeschlagen');
-        cf.classList.remove('is-sending'); cbtn.disabled = false; cbtn.removeAttribute('aria-busy');
-        done();
-      }).catch(function () {
-        clearTimeout(timeout);
-        cf.classList.remove('is-sending'); cbtn.disabled = false; cbtn.removeAttribute('aria-busy');
-        status('error', 'Die Nachricht konnte gerade nicht gesendet werden. <a href="' + mailto + '">Per E-Mail-Programm senden</a> oder rufen Sie uns an: <a href="' + cfg.phoneHref + '">' + cfg.phone + '</a>.');
-      });
+        if (!(r.ok && (r.j.success === true || r.j.success === 'true'))) throw new Error(r.j && r.j.message ? r.j.message : 'Versand fehlgeschlagen');
+        if (end()) done();
+      }).catch(fail);
     });
     $('[data-creset]').addEventListener('click', function () {
       cf.reset(); status('', ''); $$('.is-invalid', cf).forEach(clrErr);

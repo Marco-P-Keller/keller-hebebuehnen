@@ -392,18 +392,50 @@
         '&subject=' + encodeURIComponent(payload._subject) + '&body=' + encodeURIComponent(lines.join('\n'));
     }
 
+    /* Versand. FormSubmit braucht zeitweise 30–50 Sekunden für eine Anfrage.
+       Darum zeigt der Knopf «Wird gesendet …», nach wenigen Sekunden erscheint
+       ein ruhiger Hinweis, und aufgegeben wird erst nach cfg.sendLimit. Der
+       Sendezustand endet in jedem Fall, auch wenn der Browser die Anfrage
+       nicht abbrechen kann. */
+    var label = submit ? submit.querySelector('span:not(.spinner)') : null;
+    var labelText = label ? label.textContent : '';
+    var current = null;
+
     f.setAttribute('novalidate', '');
     f.addEventListener('submit', function (e) {
       e.preventDefault();
+      if (current) return;
       setStatus('', '');
       if (!validate()) { setStatus('error', 'Bitte ergänzen Sie die markierten Angaben.'); return; }
       var payload = buildPayload();
       if (payload._honey) { if (opts.onSuccess) opts.onSuccess(payload); return; }
+      var job = current = {};
       submit.disabled = true;
       f.classList.add('is-sending');
       submit.setAttribute('aria-busy', 'true');
+      if (label) label.textContent = 'Wird gesendet …';
       var ctrl = window.AbortController ? new AbortController() : null;
-      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
+      var hint = setTimeout(function () {
+        if (current === job) setStatus('wait', 'Einen Moment bitte. Das Senden kann bis zu einer Minute dauern. Bitte lassen Sie diese Seite offen.');
+      }, cfg.sendHint || 3000);
+      var timer = setTimeout(function () { if (ctrl) ctrl.abort(); fail(new Error('Zeitlimit erreicht')); }, cfg.sendLimit || 90000);
+      function end() {
+        if (current !== job) return false;
+        current = null;
+        clearTimeout(hint); clearTimeout(timer);
+        f.classList.remove('is-sending');
+        submit.disabled = false; submit.removeAttribute('aria-busy');
+        if (label) label.textContent = labelText;
+        setStatus('', '');
+        return true;
+      }
+      function fail(err) {
+        if (!end()) return;
+        if (window.console && err) console.warn('Anfrage nicht gesendet:', err.message || err);
+        setStatus('error', 'Die Anfrage konnte gerade nicht gesendet werden. ' +
+          '<a href="' + mailtoFor(payload) + '">Per E-Mail-Programm senden</a> oder rufen Sie uns an: ' +
+          '<a href="' + cfg.phoneHref + '">' + cfg.phone + '</a>.');
+      }
       var useScript = !!cfg.appsScriptUrl;
       fetch(useScript ? cfg.appsScriptUrl : cfg.formEndpoint, useScript ? {
         method: 'POST',
@@ -417,20 +449,10 @@
       }).then(function (res) {
         return res.json().catch(function () { return {}; }).then(function (j) { return { ok: res.ok, j: j }; });
       }).then(function (r) {
-        clearTimeout(timer);
         var success = r.ok && (r.j.success === true || r.j.success === 'true');
         if (!success) throw new Error(r.j && r.j.message ? r.j.message : 'Versand fehlgeschlagen');
-        f.classList.remove('is-sending');
-        submit.disabled = false; submit.removeAttribute('aria-busy');
-        if (opts.onSuccess) opts.onSuccess(payload);
-      }).catch(function () {
-        clearTimeout(timer);
-        f.classList.remove('is-sending');
-        submit.disabled = false; submit.removeAttribute('aria-busy');
-        setStatus('error', 'Die Anfrage konnte gerade nicht gesendet werden. ' +
-          '<a href="' + mailtoFor(payload) + '">Per E-Mail-Programm senden</a> oder rufen Sie uns an: ' +
-          '<a href="' + cfg.phoneHref + '">' + cfg.phone + '</a>.');
-      });
+        if (end() && opts.onSuccess) opts.onSuccess(payload);
+      }).catch(fail);
     });
 
     /* Maschine von aussen vorwählen */
