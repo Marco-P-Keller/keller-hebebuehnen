@@ -12,6 +12,9 @@
  * Nach Änderungen am Code: Bereitstellen → Bereitstellungen verwalten →
  *   Bearbeiten (Stift) → Version: Neue Version → Bereitstellen. Die URL bleibt.
  *
+ * Vermietung nur an Firmen und Gewerbetreibende: Preise exkl. MwSt., bei der
+ * Mietanfrage ist die Firma Pflicht.
+ *
  * Schutz vor Missbrauch: Spam-Falle (honey), Prüfung aller Felder,
  * höchstens CONFIG.maxPerHour Sendungen pro Stunde, Reserve beim
  * Tageskontingent von Gmail. Die Bestätigung an den Kunden wiederholt
@@ -84,7 +87,7 @@ function check(d) {
   if (!/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]{2,}$/.test(d.email)) return 'E-Mail ungültig';
   var req = d.kind === 'kontakt'
     ? ['anliegen', 'nachricht']
-    : ['machine', 'brand', 'type', 'workHeight', 'period', 'start', 'end', 'days', 'gross', 'grossRate', 'net', 'vat', 'telefon', 'einsatzort'];
+    : ['machine', 'brand', 'type', 'workHeight', 'period', 'start', 'end', 'days', 'gross', 'net', 'netRate', 'vat', 'firma', 'telefon', 'einsatzort'];
   for (var i = 0; i < req.length; i++) if (!d[req[i]]) return 'Feld fehlt: ' + req[i];
   if (d.kind === 'kontakt' && ANLIEGEN.indexOf(d.anliegen) < 0) return 'Unbekanntes Anliegen';
   if (d.kind === 'anfrage' && !/^\d{1,3}$/.test(d.days)) return 'Mietdauer ungültig';
@@ -108,7 +111,7 @@ function inquiryOwner(d) {
   var text = 'Neue Mietanfrage über die Website\n\n' +
     'Hebebühne: ' + d.brand + ' ' + d.machine + ' (' + d.type + ', ' + d.workHeight + ' m Arbeitshöhe)\n' +
     'Zeitraum: ' + d.start + ' – ' + d.end + ' (' + daysText(d.days) + ')\n' +
-    'Richtpreis: ' + d.gross + ' inkl. ' + d.vat + ' MwSt. (' + d.days + ' × ' + d.grossRate + '), exkl. MwSt. ' + d.net + ', ohne Treibstoff und Transport\n\n' +
+    'Richtpreis: ' + d.net + ' exkl. MwSt. (' + d.days + ' × ' + d.netRate + '), inkl. ' + d.vat + ' MwSt. ' + d.gross + ', ohne Treibstoff und Transport\n\n' +
     'Name: ' + d.name + '\nFirma: ' + (d.firma || '–') + '\nTelefon: ' + d.telefon + '\nE-Mail: ' + d.email + '\n' +
     'Einsatzort: ' + d.einsatzort + '\nÜbergabe: ' + (d.transport || '–') + '\nNachricht: ' + (d.nachricht || '–') + '\n\n' +
     'Einwilligung zur Übermittlung: erteilt\nGesendet am ' + now() + ' Uhr' + (d.page ? ' von ' + d.page : '');
@@ -133,7 +136,7 @@ function inquiryCustomer(d) {
   var text = 'Guten Tag ' + d.name + '\n\nVielen Dank für Ihre Anfrage. Wir prüfen die Verfügbarkeit und melden uns so rasch wie möglich mit einer Offerte bei Ihnen.\n\n' +
     'Hebebühne: ' + d.brand + ' ' + d.machine + '\nZeitraum: ' + d.start + ' – ' + d.end + ' (' + daysText(d.days) + ')\n' +
     'Einsatzort: ' + d.einsatzort + '\nÜbergabe: ' + (d.transport || '–') + '\n' +
-    'Richtpreis: ' + d.gross + ' inkl. ' + d.vat + ' MwSt. (exkl. MwSt. ' + d.net + '), ohne Treibstoff und Transport\n\n' +
+    'Richtpreis: ' + d.net + ' exkl. MwSt. (inkl. ' + d.vat + ' MwSt. ' + d.gross + '), ohne Treibstoff und Transport\n\n' +
     'Diese E-Mail bestätigt den Eingang Ihrer Anfrage und ist noch keine Reservation. Reserviert ist die Bühne erst, wenn Sie unsere Offerte bestätigen.\n\n' +
     footerText();
   MailApp.sendEmail({
@@ -225,9 +228,9 @@ function link(href, label) { return '<a href="' + esc(href) + '" style="color:' 
 
 function price(d) {
   return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin-top:18px;"><tr><td style="background:' + C.grey + ';border-radius:12px;padding:14px 16px;">' +
-    '<div style="font-size:12px;line-height:16px;color:' + C.ink2 + ';">Richtpreis inkl. ' + esc(d.vat) + ' MwSt.</div>' +
-    '<div style="font-size:24px;line-height:30px;font-weight:bold;">' + esc(d.gross) + '</div>' +
-    '<div style="font-size:12px;line-height:17px;color:' + C.ink2 + ';">' + esc(d.days) + ' × ' + esc(d.grossRate) + ' · exkl. MwSt. ' + esc(d.net) + ' · ohne Treibstoff und Transport</div>' +
+    '<div style="font-size:12px;line-height:16px;color:' + C.ink2 + ';">Richtpreis exkl. MwSt.</div>' +
+    '<div style="font-size:24px;line-height:30px;font-weight:bold;">' + esc(d.net) + '</div>' +
+    '<div style="font-size:12px;line-height:17px;color:' + C.ink2 + ';">' + esc(d.days) + ' × ' + esc(d.netRate) + ' · inkl. ' + esc(d.vat) + ' MwSt. ' + esc(d.gross) + ' · ohne Treibstoff und Transport</div>' +
     '</td></tr></table>';
 }
 

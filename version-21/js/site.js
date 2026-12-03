@@ -20,7 +20,6 @@
   var VAT = (cfg.vatRate * 100).toFixed(1) + NB + '%';
 
   function days(n) { return n + (n === 1 ? ' Tag' : ' Tage'); }
-  function gross(n) { return Math.round(n * (1 + cfg.vatRate) * 20) / 20; }
   function chfD(n) { return 'CHF' + NB + K.chf(n, true); }
   function chfN(n) { return 'CHF' + NB + K.chf(n); }
   function escHtml(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
@@ -199,12 +198,12 @@
     var draw = function () {
       var e = K.estimate(cid, n), six = K.estimate(cid, cfg.longRentDays);
       outDays.textContent = days(n);
-      outPrice.textContent = chfD(e.gross);
-      outSub.textContent = n + ' × ' + chfD(gross(e.rate)) + ' inkl. MwSt. · exkl. MwSt. ' + chfN(e.net);
+      outPrice.textContent = chfN(e.net);
+      outSub.textContent = n + ' × ' + chfN(e.rate) + ', exkl. MwSt.';
       minus.disabled = n <= 1; plus.disabled = n >= 60;
-      var cheaper = !e.long && six.gross < e.gross;
+      var cheaper = !e.long && six.net < e.net;
       tip.hidden = !cheaper;
-      if (cheaper) tip.textContent = days(six.days) + ' kosten ' + chfD(six.gross) + ' und damit weniger als ' + days(n) + '.';
+      if (cheaper) tip.textContent = days(six.days) + ' kosten ' + chfN(six.net) + ' und damit weniger als ' + days(n) + '.';
       go.href = ROOT + '?maschine=' + cid + '&tage=' + n + '#anfrage';
       go.textContent = 'Mit ' + days(n) + ' anfragen';
     };
@@ -225,13 +224,12 @@
       var r = pc.querySelector('input[name="pc-m"]:checked'), id = r ? r.value : 'atj180', nd = +pr.value;
       var e = K.estimate(id, nd), six = K.estimate(id, cfg.longRentDays);
       pout.textContent = days(nd);
-      pset('rate', chfD(gross(e.rate)) + (e.long ? ' (ab ' + cfg.longRentDays + ' Tagen)' : ''));
+      pset('rate', chfN(e.rate) + (e.long ? ' (ab ' + cfg.longRentDays + ' Tagen)' : ''));
       pset('net', chfN(e.net));
-      pset('vat', chfD(e.vat));
       pset('gross', chfD(e.gross));
-      var cheaper = !e.long && six.gross < e.gross;
+      var cheaper = !e.long && six.net < e.net;
       ptip.hidden = !cheaper;
-      if (cheaper) $('span', ptip).textContent = days(six.days) + ' kosten ' + chfD(six.gross) + ' und damit weniger als ' + days(nd) + '.';
+      if (cheaper) $('span', ptip).textContent = days(six.days) + ' kosten ' + chfN(six.net) + ' und damit weniger als ' + days(nd) + '.';
       pgo.href = ROOT + '?maschine=' + id + '&tage=' + nd + '#anfrage';
       fill(pr);
     };
@@ -252,8 +250,8 @@
       calendar: cal, scrollOffset: topBars() + 24,
       onEstimate: function (est) {
         if (!big) return;
-        big.textContent = est ? chfD(est.gross) : 'Noch offen';
-        sub.textContent = est ? days(est.days) + ' × ' + chfD(gross(est.rate)) + ', inkl. ' + VAT + ' MwSt. · exkl. MwSt. ' + chfN(est.net) + '. Ohne Treibstoff und Transport.' : '–';
+        big.textContent = est ? chfN(est.net) : 'Noch offen';
+        sub.textContent = est ? days(est.days) + ' × ' + chfN(est.rate) + ', exkl. ' + VAT + ' MwSt. Ohne Treibstoff und Transport.' : '–';
       },
       onSuccess: function (p) {
         $('[data-success-text]').innerHTML = 'Ihre Anfrage für die <b>' + escHtml(p['Maschine'].split(' (')[0]) + '</b> vom ' + escHtml(p['Mietbeginn']) + ' bis ' + escHtml(p['Mietende']) +

@@ -303,6 +303,7 @@
       if (name === 'maschine') { ok = !!machineId(); msg = 'Bitte wählen Sie eine Hebebühne.'; }
       else if (name === 'zeitraum') { ok = !!(cal && cal.get().days); msg = 'Bitte wählen Sie den Mietzeitraum im Kalender.'; }
       else if (name === 'name') { ok = val('name').length >= 2; msg = 'Bitte geben Sie Ihren Namen an.'; }
+      else if (name === 'firma') { ok = val('firma').length >= 2; msg = 'Bitte geben Sie Ihre Firma an. Wir vermieten an Firmen und Gewerbetreibende.'; }
       else if (name === 'email') { ok = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val('email')); msg = val('email') ? 'Diese E-Mail-Adresse scheint nicht zu stimmen.' : 'Bitte geben Sie Ihre E-Mail-Adresse an.'; }
       else if (name === 'telefon') { ok = val('telefon').replace(/[^\d+]/g, '').length >= 9; msg = val('telefon') ? 'Bitte prüfen Sie die Telefonnummer.' : 'Bitte geben Sie eine Telefonnummer an, damit wir Sie erreichen.'; }
       else if (name === 'einsatzort') { ok = val('einsatzort').length >= 2; msg = 'Bitte geben Sie den Einsatzort (PLZ / Ort) an.'; }
@@ -347,7 +348,7 @@
         _replyto: val('email'),
         _autoresponse: 'Guten Tag ' + val('name') + '\n\nVielen Dank für Ihre Anfrage – sie ist bei uns eingegangen.\n\n' +
           'Hebebühne: ' + m.brand + ' ' + m.name + '\nZeitraum: ' + fmtLong(r.start) + ' – ' + fmtLong(r.end) + ' (' + r.days + (r.days === 1 ? ' Tag' : ' Tage') + ')\n' +
-          'Richtpreis: CHF ' + K.chf(est.gross, true) + ' inkl. ' + vatPct() + ' MwSt. (CHF ' + K.chf(est.net) + ' exkl. MwSt.), ohne Treibstoff und Transport\nEinsatzort: ' + val('einsatzort') + '\n\n' +
+          'Richtpreis: CHF ' + K.chf(est.net) + ' exkl. MwSt. (CHF ' + K.chf(est.gross, true) + ' inkl. ' + vatPct() + ' MwSt.), ohne Treibstoff und Transport\nEinsatzort: ' + val('einsatzort') + '\n\n' +
           'Wir prüfen die Verfügbarkeit und melden uns so rasch wie möglich bei Ihnen. Diese Nachricht bestätigt den Eingang Ihrer Anfrage und ist noch keine Reservation.\n\n' +
           'Freundliche Grüsse\n' + cfg.company + ' – ' + cfg.tagline + '\n' + cfg.operator + ', ' + cfg.street + ', ' + cfg.city + '\nTel. ' + cfg.phone + ' · ' + cfg.email,
         'Maschine': m.brand + ' ' + m.name + ' (' + m.type + ', ' + m.workHeight.toFixed(2) + ' m Arbeitshöhe)',

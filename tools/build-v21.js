@@ -9,9 +9,11 @@
    Vergleich mit Bühnenfinder und Reichweite, Einsatzbereiche, Preise,
    Service, häufige Fragen, Kontakt, Impressum und Datenschutz.
 
-   Rechtliches: Preise inkl. MwSt. (Preisbekanntgabeverordnung), der Preis
-   exkl. MwSt. steht zusätzlich für Geschäftskunden da. Impressum und
-   Datenschutzerklärung nach DSG, Anfrage ausdrücklich unverbindlich.
+   Rechtliches: Vermietung nur an Firmen und Gewerbetreibende (Entscheid vom
+   3.12.2026), deshalb Preise exkl. MwSt. – die Preisbekanntgabeverordnung gilt
+   nur für Angebote an Konsumenten (Art. 2 PBV). Firma ist im Anfrageformular
+   Pflicht. Impressum und Datenschutzerklärung nach DSG, Anfrage ausdrücklich
+   unverbindlich.
 
    Aufruf:            node tools/build-v21.js   (Vorschau in version-21/, noindex)
    Livegang:          sh tools/deploy-live.sh   (baut mit LIVE=1 SITE=https://keller-hebebuehnen.ch/
@@ -77,14 +79,11 @@ const UID = 'CHE-145.302.573';
 const MWST_NR = UID + ' MWST';
 const VR = 'Stefan Keller';
 const OPERATOR_UID = 'CHE-107.093.109';
-/* Preise: alle Werte in data.js sind exkl. MwSt. Angezeigt wird der Preis inkl. MwSt. (auf 5 Rappen). */
-const g5 = n => Math.round(n * (1 + C.vatRate) * 20) / 20;
-const chfG = n => 'CHF&nbsp;' + K.chf(g5(n), true);   /* inkl. MwSt. aus Nettopreis */
+/* Preise: alle Werte in data.js sind exkl. MwSt. und werden so angezeigt (nur Firmenkunden). */
 const chfN = n => 'CHF&nbsp;' + K.chf(n);              /* exkl. MwSt. */
 const chfD = n => 'CHF&nbsp;' + K.chf(n, true);        /* Betrag mit Rappen */
-const txtG = n => 'CHF ' + K.chf(g5(n), true);
 const txtN = n => 'CHF ' + K.chf(n);
-const numG = n => K.chf(g5(n), true);                  /* ohne «CHF» */
+const numN = n => K.chf(n).replace('.–', '');           /* exkl. MwSt., ohne «CHF» und «.–» */
 const SLUG = { atj180: 'manitou-180-atj', atj160: 'manitou-160-atj', goldlift: 'hinowa-goldlift-14-70' };
 const IDX = { atj180: 1, atj160: 2, goldlift: 3 };
 const PHONE_INTL = '+41719662611';
@@ -250,7 +249,7 @@ const X = {
     ]
   }
 };
-const desc = m => `${full(m)} mieten in Sirnach TG: ${m.type}, ${m2(m.workHeight)} m Arbeitshöhe, ${m.payload} kg Korblast. ${txtG(m.priceDay)} pro Tag inkl. MwSt., ab ${C.longRentDays} Tagen ${txtG(m.priceLong)}.`;
+const desc = m => `${full(m)} mieten in Sirnach TG: ${m.type}, ${m2(m.workHeight)} m Arbeitshöhe, ${m.payload} kg Korblast. ${txtN(m.priceDay)} pro Tag exkl. MwSt., ab ${C.longRentDays} Tagen ${txtN(m.priceLong)}. Für Firmen und Gewerbe.`;
 
 /* ---------- Einsatzbereiche (aus Version 20) ---------- */
 const APPS = [
@@ -289,13 +288,14 @@ const APPS = [
 ];
 const MORE_JOBS = ['Baum- und Heckenpflege', 'Storen, Leuchten und Schilder montieren', 'Glasfassaden und Fenster reinigen', 'Photovoltaik und Dachrinnen kontrollieren', 'Reklamen und Transparente aufhängen', 'Inspektionen in der Höhe'];
 
-/* ---------- Häufige Fragen (aus Version 20, Preise inkl. MwSt.) ---------- */
+/* ---------- Häufige Fragen (aus Version 20, Preise exkl. MwSt.) ---------- */
 const man = K.byId('atj180'), gold = K.byId('goldlift');
 const FAQS = [
   ['Miete und Preise', [
-    ['Wie wird der Mietpreis berechnet?', `Pro Miettag. Die beiden Manitou-Bühnen kosten ${txtG(man.priceDay)}, die Goldlift ${txtG(gold.priceDay)} pro Tag. Ab sechs Tagen gilt für alle Tage der tiefere Tagespreis: ${txtG(man.priceLong)} bzw. ${txtG(gold.priceLong)}. Alle Preise verstehen sich inkl. 8.1 % MwSt. Ohne MwSt. kosten die Manitou-Bühnen ${txtN(man.priceDay)} bzw. ${txtN(man.priceLong)}, die Goldlift ${txtN(gold.priceDay)} bzw. ${txtN(gold.priceLong)} pro Tag.`],
-    ['Was ist im Preis inbegriffen?', `Die Hebebühne für die vereinbarten Miettage, die Mehrwertsteuer und die Versicherung der Maschine mit einem Selbstbehalt von ${txtN(C.deductible)}. Zusätzlich verrechnet werden der Treibstoff nach Verbrauch und ein allfälliger Transport nach Aufwand.`],
-    ['Warum kosten sechs Tage weniger als fünf?', `Ab dem sechsten Tag gilt der tiefere Tagespreis für die ganze Mietdauer. Mit einer Manitou-Bühne kosten fünf Tage CHF ${K.chf(K.estimate('atj180', 5).gross, true)}, sechs Tage CHF ${K.chf(K.estimate('atj180', 6).gross, true)} (inkl. MwSt.).`],
+    ['Wie wird der Mietpreis berechnet?', `Pro Miettag. Die beiden Manitou-Bühnen kosten ${txtN(man.priceDay)}, die Goldlift ${txtN(gold.priceDay)} pro Tag. Ab sechs Tagen gilt für alle Tage der tiefere Tagespreis: ${txtN(man.priceLong)} bzw. ${txtN(gold.priceLong)}. Alle Preise verstehen sich exkl. 8.1 % MwSt.`],
+    ['Was ist im Preis inbegriffen?', `Die Hebebühne für die vereinbarten Miettage und die Versicherung der Maschine mit einem Selbstbehalt von ${txtN(C.deductible)}. Zusätzlich verrechnet werden die Mehrwertsteuer von 8.1 %, der Treibstoff nach Verbrauch und ein allfälliger Transport nach Aufwand.`],
+    ['Warum kosten sechs Tage weniger als fünf?', `Ab dem sechsten Tag gilt der tiefere Tagespreis für die ganze Mietdauer. Mit einer Manitou-Bühne kosten fünf Tage ${txtN(K.estimate('atj180', 5).net)}, sechs Tage ${txtN(K.estimate('atj180', 6).net)} (exkl. MwSt.).`],
+    ['Vermieten Sie auch an Privatpersonen?', 'Nein. Wir vermieten unsere Hebebühnen nur an Firmen und Gewerbetreibende, etwa an Handwerks-, Bau- und Gartenbaubetriebe. Deshalb verstehen sich alle Preise exkl. 8.1 % MwSt.'],
     ['Ist meine Anfrage verbindlich?', 'Nein. Mit der Anfrage reservieren Sie noch nichts. Wir prüfen die Verfügbarkeit und senden Ihnen eine Offerte. Erst wenn Sie diese bestätigen, ist die Bühne für Sie reserviert.']
   ]],
   ['Maschinen und Technik', [
@@ -384,7 +384,7 @@ function footer(r, trail) {
   return `<footer class="ft">
     <div class="wrap">
       ${crumbs}
-      <p class="ft-note">Alle Preise in Schweizer Franken inkl. ${VAT_PCT} MwSt. Für Geschäftskunden steht der Preis exkl. MwSt. dabei. Zusätzlich verrechnet werden der Treibstoff nach Verbrauch und, wenn wir liefern, der Transport nach Aufwand. Die Preise sind Richtpreise, verbindlich ist unsere Offerte. Technische Daten nach Angaben der Hersteller, ohne Gewähr. Alle Fotos zeigen unsere eigenen Maschinen. Manitou und Hinowa sind Marken ihrer Inhaber.</p>
+      <p class="ft-note">Vermietung an Firmen und Gewerbetreibende. Alle Preise in Schweizer Franken exkl. ${VAT_PCT} MwSt. Zusätzlich verrechnet werden der Treibstoff nach Verbrauch und, wenn wir liefern, der Transport nach Aufwand. Die Preise sind Richtpreise, verbindlich ist unsere Offerte. Technische Daten nach Angaben der Hersteller, ohne Gewähr. Alle Fotos zeigen unsere eigenen Maschinen. Manitou und Hinowa sind Marken ihrer Inhaber.</p>
       <div class="ft-cols">
         ${col('Mietpark', M.map(m => [machineUrl(r, m.id), full(m)]).concat([[r + 'mietpark/', 'Vergleich und Reichweite'], [r + 'mietpark/#finder', 'Bühnenfinder']]))}
         ${col('Miete', [[r + 'preise/', 'Preise'], [r + 'preise/#rechner', 'Preisrechner'], [r + 'einsatzbereiche/', 'Einsatzbereiche'], [r + 'service/#ablauf', 'Ablauf der Miete'], [r + 'service/#lieferung', 'Lieferung und Transport'], [r + 'service/#sicherheit', 'Sicherheit'], [r + 'faq/', 'Häufige Fragen']])}
@@ -443,12 +443,13 @@ const ADDRESS = { '@type': 'PostalAddress', streetAddress: C.street, postalCode:
 const ORG = {
   '@type': 'LocalBusiness', '@id': SITE + '#firma', name: C.company + ' – Hebebühnen-Vermietung', legalName: C.company, taxID: UID, vatID: MWST_NR, url: SITE,
   logo: SITE + 'assets/icon-512.png', image: SITE + 'assets/og-image.jpg', telephone: PHONE_INTL, email: C.email,
-  priceRange: 'CHF ' + numG(MIN) + '–' + numG(350) + ' pro Tag inkl. MwSt.', address: ADDRESS, areaServed: 'Ostschweiz', currenciesAccepted: 'CHF'
+  priceRange: 'CHF ' + numN(MIN) + '–' + numN(350) + ' pro Tag exkl. MwSt.', address: ADDRESS, areaServed: 'Ostschweiz', currenciesAccepted: 'CHF'
 };
 const offer = (m, url) => ({
-  '@type': 'Offer', url: url, price: numG(m.priceDay).replace('’', ''), priceCurrency: 'CHF', availability: 'https://schema.org/InStock',
-  priceSpecification: { '@type': 'UnitPriceSpecification', price: numG(m.priceDay).replace('’', ''), priceCurrency: 'CHF', unitCode: 'DAY', valueAddedTaxIncluded: true },
-  description: 'Mietpreis pro Tag inkl. MwSt., ab ' + C.longRentDays + ' Tagen ' + txtG(m.priceLong) + ' pro Tag', seller: { '@id': SITE + '#firma' }
+  '@type': 'Offer', url: url, price: m.priceDay.toFixed(2), priceCurrency: 'CHF', availability: 'https://schema.org/InStock',
+  eligibleCustomerType: 'http://purl.org/goodrelations/v1#Business',
+  priceSpecification: { '@type': 'UnitPriceSpecification', price: m.priceDay.toFixed(2), priceCurrency: 'CHF', unitCode: 'DAY', valueAddedTaxIncluded: false },
+  description: 'Mietpreis pro Tag exkl. MwSt., ab ' + C.longRentDays + ' Tagen ' + txtN(m.priceLong) + ' pro Tag, nur für Firmen und Gewerbe', seller: { '@id': SITE + '#firma' }
 });
 const crumbLd = items => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [['Startseite', '']].concat(items).map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it[0], item: SITE + it[1] })) });
 
@@ -500,7 +501,7 @@ ${o.body}
 }
 
 /* ---------- Bausteine ---------- */
-const priceLine = m => `<p class="price-line"><span>${chfG(m.priceDay)} pro Tag inkl. MwSt.</span><span>ab ${C.longRentDays} Tagen ${chfG(m.priceLong)}</span></p>`;
+const priceLine = m => `<p class="price-line"><span>${chfN(m.priceDay)} pro Tag exkl. MwSt.</span><span>ab ${C.longRentDays} Tagen ${chfN(m.priceLong)}</span></p>`;
 const factsDl = list => `<dl class="facts">
           ${list.map(f => `<div><dd>${f[0]}${f[1] ? `<span>${f[1]}</span>` : ''}</dd><dt>${f[2]}</dt></div>`).join('\n          ')}
         </dl>`;
@@ -513,7 +514,7 @@ const CMP = [
   ['Personen', m => String(m.persons)],
   ['Breite', m => m2(m.width) + '&nbsp;m'],
   ['Gewicht', m => (m.id === 'goldlift' ? 'ca. ' : '') + kg(m.weight) + '&nbsp;kg'],
-  ['Pro Tag inkl. MwSt.', m => chfG(m.priceDay)],
+  ['Pro Tag exkl. MwSt.', m => chfN(m.priceDay)],
   ['Antrieb', m => m.drive]
 ];
 function compareCols(r) {
@@ -573,10 +574,9 @@ function priceBoard(r, o) {
   return `<div class="prices">
           ${M.map(m => `<div class="price">
             <h3>${o.links ? `<a href="${machineUrl(r, m.id)}">${X[m.id].nav}</a>` : X[m.id].nav}</h3>
-            <p class="price-big">${numG(m.priceDay)}</p>
-            <p class="price-unit">Franken pro Tag, inkl. MwSt.</p>
-            <p class="price-long">Ab ${C.longRentDays} Tagen ${numG(m.priceLong)} pro Tag.</p>
-            <p class="price-net">Exkl. MwSt. ${chfN(m.priceDay)}, ab ${C.longRentDays} Tagen ${chfN(m.priceLong)}</p>
+            <p class="price-big">${numN(m.priceDay)}</p>
+            <p class="price-unit">Franken pro Tag</p>
+            <p class="price-long">Ab ${C.longRentDays} Tagen ${chfN(m.priceLong)} pro Tag.</p>
           </div>`).join('\n          ')}
         </div>`;
 }
@@ -596,7 +596,7 @@ function finder(r) {
                 <p class="fd-state" data-fd-state>${m.id === best ? 'Unsere Empfehlung' : (f.ok ? 'Passt auch' : 'Passt nicht')}</p>
                 <h3>${full(m)}</h3>
                 <p class="fd-why" data-fd-why>${why}</p>
-                <p class="fd-price">${chfG(m.priceDay)} pro Tag inkl. MwSt.</p>
+                <p class="fd-price">${chfN(m.priceDay)} pro Tag exkl. MwSt.</p>
                 <p class="fd-act"><a class="pill pill--s" href="${ask(r, m.id)}">Anfragen<span class="sr"> ${full(m)}</span></a><a class="more more--s" href="${machineUrl(r, m.id)}">Alles zur ${X[m.id].nav}</a></p>
               </div>
             </article>`;
@@ -637,15 +637,15 @@ function finder(r) {
         </div>`;
 }
 
-/* Vergleichstabelle aus kit.js, die Mietpreise inkl. MwSt. */
+/* Vergleichstabelle aus kit.js, die Mietpreise exkl. MwSt. */
 function compareTable() {
   let h = T.compareTable().replace('<div class="cmp-scroll">', '<div class="cmp-scroll" tabindex="0" role="region" aria-label="Technische Daten im Vergleich, seitlich scrollbar">');
-  const row = (label, key) => `<tr><th scope="row">${label}</th>${M.map(m => `<td>${chfG(m[key])}<small>exkl. MwSt. ${chfN(m[key])}</small></td>`).join('')}</tr>`;
+  const row = (label, key) => `<tr><th scope="row">${label}</th>${M.map(m => `<td>${chfN(m[key])}</td>`).join('')}</tr>`;
   const n0 = h.length;
   h = h.replace(/<tr><th scope="row">1 bis 5 Tage, pro Tag<\/th>[\s\S]*?<\/tr>/, row('1 bis 5 Tage, pro Tag', 'priceDay'));
   h = h.replace(/<tr><th scope="row">ab 6 Tagen, pro Tag<\/th>[\s\S]*?<\/tr>/, row('ab 6 Tagen, pro Tag', 'priceLong'));
-  h = h.replace('<tr class="cmp-group"><th colspan="4" scope="colgroup">Miete</th></tr>', '<tr class="cmp-group"><th colspan="4" scope="colgroup">Miete inkl. MwSt.</th></tr>');
-  if (h.length === n0 || h.indexOf('exkl. MwSt.') < 0 || h.indexOf('Miete inkl. MwSt.') < 0) throw new Error('Preiszeilen der Vergleichstabelle nicht ersetzt');
+  h = h.replace('<tr class="cmp-group"><th colspan="4" scope="colgroup">Miete</th></tr>', '<tr class="cmp-group"><th colspan="4" scope="colgroup">Miete exkl. MwSt.</th></tr>');
+  if (h.length === n0 || h.indexOf('Miete exkl. MwSt.') < 0) throw new Error('Preiszeilen der Vergleichstabelle nicht ersetzt');
   return h;
 }
 
@@ -726,7 +726,7 @@ ${chapters}
         <h2 id="t-preise">Ein Preis pro Tag.</h2>
         <p class="sub">Ab sechs Tagen wird jeder Tag günstiger.</p>
         ${priceBoard(r)}
-        <p class="small">Alle Preise in Schweizer Franken inkl. ${VAT_PCT} MwSt. Zusätzlich verrechnet werden der Treibstoff nach Verbrauch und, wenn wir liefern, der Transport nach Aufwand. Die Bühnen sind versichert, der Selbstbehalt beträgt ${chfN(C.deductible)}. Richtpreise, verbindlich ist unsere Offerte.</p>
+        <p class="small">Preise in Schweizer Franken exkl. ${VAT_PCT} MwSt. Wir vermieten an Firmen und Gewerbetreibende. Zusätzlich verrechnet werden der Treibstoff nach Verbrauch und, wenn wir liefern, der Transport nach Aufwand. Die Bühnen sind versichert, der Selbstbehalt beträgt ${chfN(C.deductible)}. Richtpreise, verbindlich ist unsere Offerte.</p>
         <p class="links-row"><a class="more more--light" href="preise/">Preise im Detail und Preisrechner</a></p>
       </div>
     </section>
@@ -747,7 +747,7 @@ ${chapters}
     <section class="tile tile--grey" id="anfrage" aria-labelledby="t-anfrage">
       <div class="wrap wrap--form">
         <h2 id="t-anfrage">Anfragen.</h2>
-        <p class="sub">Unverbindlich. Die Offerte kommt von uns.</p>
+        <p class="sub">Für Firmen und Gewerbe. Unverbindlich, die Offerte kommt von uns.</p>
         <noscript><p class="note">Das Formular braucht JavaScript. Rufen Sie an: <a href="${C.phoneHref}">${C.phone}</a> oder schreiben Sie an <a href="mailto:${C.email}">${C.email}</a>.</p></noscript>
 
         <form class="form" data-form novalidate autocomplete="on">
@@ -763,7 +763,7 @@ ${chapters}
           </fieldset>
 
           <div class="total" data-est-state="empty" aria-live="polite">
-            <p class="total-label">Richtpreis inkl. MwSt.</p>
+            <p class="total-label">Richtpreis exkl. MwSt.</p>
             <p class="total-big" data-total>Noch offen</p>
             <p class="total-sub" data-total-sub>–</p>
           </div>
@@ -777,7 +777,7 @@ ${chapters}
             <legend>Wer fragt an?</legend>
             <div class="fields">
               <div class="field" data-field="name"><label for="f-name">Vor- und Nachname</label><input id="f-name" name="name" type="text" autocomplete="name"></div>
-              <div class="field"><label for="f-firma">Firma <em>optional</em></label><input id="f-firma" name="firma" type="text" autocomplete="organization"></div>
+              <div class="field" data-field="firma"><label for="f-firma">Firma</label><input id="f-firma" name="firma" type="text" autocomplete="organization"></div>
               <div class="field" data-field="email"><label for="f-email">E-Mail</label><input id="f-email" name="email" type="email" autocomplete="email" inputmode="email"></div>
               <div class="field" data-field="telefon"><label for="f-tel">Telefon</label><input id="f-tel" name="telefon" type="tel" autocomplete="tel" inputmode="tel"></div>
               <div class="field field--wide" data-field="einsatzort"><label for="f-ort">Einsatzort (PLZ und Ort)</label><input id="f-ort" name="einsatzort" type="text" autocomplete="address-level2"></div>
@@ -814,7 +814,7 @@ ${callTile(r)}`;
   return layout({
     root: r, path: '', cur: 'home', cls: 'p-home',
     title: 'Hebebühnen mieten in Sirnach | ' + C.company,
-    desc: `Drei Hebebühnen zum Mieten, bis 18 m Arbeitshöhe, ab ${txtG(MIN)} pro Tag inkl. MwSt. Abholung in Sirnach TG oder Lieferung. Unverbindlich anfragen: ${C.phone}.`,
+    desc: `Drei Hebebühnen zum Mieten für Firmen und Gewerbe, bis 18 m Arbeitshöhe, ab ${txtN(MIN)} pro Tag exkl. MwSt. Abholung in Sirnach TG oder Lieferung. Unverbindlich anfragen: ${C.phone}.`,
     preload: `<link rel="preload" as="image" type="image/webp" href="${src(r, '180-werkhof', 800)}" imagesrcset="${srcset(r, '180-werkhof')}" imagesizes="(max-width: 600px) 86vw, 520px">`,
     js: ['js/booking.js'], ld: ld, body: body
   });
@@ -859,7 +859,7 @@ function pageFleet() {
         <div class="cmp-wrap">
           ${compareTable()}
         </div>
-        <p class="fine">Mietpreise pro Tag in Schweizer Franken inkl. ${VAT_PCT} MwSt., ohne Treibstoff und Transport.</p>
+        <p class="fine">Mietpreise pro Tag in Schweizer Franken exkl. ${VAT_PCT} MwSt., ohne Treibstoff und Transport.</p>
       </div>
     </section>
 
@@ -969,8 +969,8 @@ function pageMachine(m) {
         <h2 id="t-price">Ein Preis pro Tag.</h2>
         <p class="sub">Ab sechs Tagen gilt der tiefere Tagespreis – für die ganze Mietdauer.</p>
         <div class="tiers">
-          <div><p class="price-big">${numG(m.priceDay)}</p><p class="price-unit">Franken pro Tag, 1 bis 5 Tage</p><p class="price-net">Exkl. MwSt. ${chfN(m.priceDay)}</p></div>
-          <div><p class="price-big">${numG(m.priceLong)}</p><p class="price-unit">Franken pro Tag, ab ${C.longRentDays} Tagen</p><p class="price-net">Exkl. MwSt. ${chfN(m.priceLong)}</p></div>
+          <div><p class="price-big">${numN(m.priceDay)}</p><p class="price-unit">Franken pro Tag, 1 bis 5 Tage</p><p class="price-net">exkl. ${VAT_PCT} MwSt.</p></div>
+          <div><p class="price-big">${numN(m.priceLong)}</p><p class="price-unit">Franken pro Tag, ab ${C.longRentDays} Tagen</p><p class="price-net">exkl. ${VAT_PCT} MwSt.</p></div>
         </div>
         <div class="calc" data-calc="${m.id}">
           <p class="calc-label" id="calc-l">Wie viele Tage?</p>
@@ -980,13 +980,13 @@ function pageMachine(m) {
             <button type="button" data-step="1" aria-label="Einen Tag mehr">${icon('plus')}</button>
           </div>
           <div class="calc-out" aria-live="polite">
-            <p class="calc-price" data-calc-price>${chfD(est.gross)}</p>
-            <p class="calc-sub" data-calc-sub>3 × ${chfG(est.rate)} inkl. MwSt. · exkl. MwSt. ${chfN(est.net)}</p>
+            <p class="calc-price" data-calc-price>${chfN(est.net)}</p>
+            <p class="calc-sub" data-calc-sub>3 × ${chfN(est.rate)}, exkl. MwSt.</p>
             <p class="calc-tip" data-calc-tip hidden></p>
           </div>
           <a class="pill pill--l pill--white" href="${ask(r, m.id, '&tage=3')}" data-calc-go>Mit 3 Tagen anfragen</a>
         </div>
-        <p class="small">Inbegriffen: die Bühne für die vereinbarten Miettage, die Mehrwertsteuer und die Maschinenversicherung (Selbstbehalt ${chfN(C.deductible)}). Zusätzlich: Treibstoff nach Verbrauch und, wenn wir liefern, der Transport nach Aufwand. Richtpreise, verbindlich ist unsere Offerte.</p>
+        <p class="small">Inbegriffen: die Bühne für die vereinbarten Miettage und die Maschinenversicherung (Selbstbehalt ${chfN(C.deductible)}). Zusätzlich: ${VAT_PCT} MwSt., Treibstoff nach Verbrauch und, wenn wir liefern, der Transport nach Aufwand. Richtpreise, verbindlich ist unsere Offerte.</p>
       </div>
     </section>
 
@@ -996,7 +996,7 @@ function pageMachine(m) {
         <div class="minis">
           ${others.map(o => `<a class="mini" href="${machineUrl(r, o.id)}">
             ${fleet(r, o.id, '(max-width: 760px) 40vw, 220px', '')}
-            <span class="mini-txt"><span class="eyebrow">${full(o)}</span><b>${X[o.id].title}</b><span>${m2(o.workHeight)}&nbsp;m · ${o.payload}&nbsp;kg · ${chfG(o.priceDay)} pro Tag</span></span>
+            <span class="mini-txt"><span class="eyebrow">${full(o)}</span><b>${X[o.id].title}</b><span>${m2(o.workHeight)}&nbsp;m · ${o.payload}&nbsp;kg · ${chfN(o.priceDay)} pro Tag</span></span>
           </a>`).join('\n          ')}
         </div>
         <p class="links-row"><a class="more" href="../">Alle Bühnen vergleichen</a></p>
@@ -1037,7 +1037,7 @@ function pageApps() {
         </ul>
         <p class="fits-label">Passende Bühnen</p>
         <ul class="fits">
-          ${a.machines.map(id => { const m = K.byId(id); return `<li><a href="${machineUrl(r, id)}">${fleet(r, id, '64px', '')}<span><b>${full(m)}</b><small>${m2(m.workHeight)}&nbsp;m · ${chfG(m.priceDay)} pro Tag</small></span></a></li>`; }).join('\n          ')}
+          ${a.machines.map(id => { const m = K.byId(id); return `<li><a href="${machineUrl(r, id)}">${fleet(r, id, '64px', '')}<span><b>${full(m)}</b><small>${m2(m.workHeight)}&nbsp;m · ${chfN(m.priceDay)} pro Tag</small></span></a></li>`; }).join('\n          ')}
         </ul>
         ${a.link ? `<p class="links-row"><a class="more" href="${r}${a.link[0]}">${a.link[1]}</a></p>` : ''}
       </div>
@@ -1078,21 +1078,21 @@ function pagePrices() {
   const e5 = K.estimate('atj180', 5), e6 = K.estimate('atj180', 6);
   const seg = M.map((m, i) => `<label><input type="radio" name="pc-m" value="${m.id}"${i ? '' : ' checked'}><span>${X[m.id].nav}</span></label>`).join('');
   const table = `<table class="table table--prices">
-            <caption class="sr">Richtpreise nach Mietdauer, inkl. ${VAT_PCT} MwSt.</caption>
+            <caption class="sr">Richtpreise nach Mietdauer, exkl. ${VAT_PCT} MwSt.</caption>
             <thead><tr><th scope="col">Mietdauer</th>${M.map(m => `<th scope="col">${full(m)}</th>`).join('')}</tr></thead>
             <tbody>
-              ${DAYS.map(d => `<tr${d === C.longRentDays ? ' class="is-switch"' : ''}><th scope="row">${d} ${d === 1 ? 'Tag' : 'Tage'}${d === C.longRentDays ? '<small>tieferer Tagespreis</small>' : ''}</th>${M.map(m => { const e = K.estimate(m.id, d); return `<td><b>${chfD(e.gross)}</b><small>exkl. MwSt. ${chfN(e.net)}</small></td>`; }).join('')}</tr>`).join('\n              ')}
+              ${DAYS.map(d => `<tr${d === C.longRentDays ? ' class="is-switch"' : ''}><th scope="row">${d} ${d === 1 ? 'Tag' : 'Tage'}${d === C.longRentDays ? '<small>tieferer Tagespreis</small>' : ''}</th>${M.map(m => { const e = K.estimate(m.id, d); return `<td><b>${chfN(e.net)}</b></td>`; }).join('')}</tr>`).join('\n              ')}
             </tbody>
           </table>`;
 
-  const body = `${phero({ eyebrow: 'Preise', title: 'Ein Preis pro Tag.', lead: 'Ab dem sechsten Tag gilt der tiefere Tagespreis – für die ganze Mietdauer. Alle Preise inkl. ' + VAT_PCT + ' MwSt.',
+  const body = `${phero({ eyebrow: 'Preise', title: 'Ein Preis pro Tag.', lead: 'Ab dem sechsten Tag gilt der tiefere Tagespreis – für die ganze Mietdauer. Alle Preise exkl. ' + VAT_PCT + ' MwSt., für Firmen und Gewerbe.',
     chips: [['#rechner', 'Preisrechner'], ['#tabelle', 'Preise nach Mietdauer'], ['#konditionen', 'Was gilt']] })}
 
     <section class="tile tile--black" aria-labelledby="t-board">
       <div class="wrap">
         <h2 id="t-board" class="sr">Tagespreise</h2>
         ${priceBoard(r, { links: true })}
-        <p class="small">Alle Preise in Schweizer Franken inkl. ${VAT_PCT} MwSt. Zusätzlich verrechnet werden der Treibstoff nach Verbrauch und, wenn wir liefern, der Transport nach Aufwand.</p>
+        <p class="small">Alle Preise in Schweizer Franken exkl. ${VAT_PCT} MwSt. Wir vermieten an Firmen und Gewerbetreibende. Zusätzlich verrechnet werden der Treibstoff nach Verbrauch und, wenn wir liefern, der Transport nach Aufwand.</p>
       </div>
     </section>
 
@@ -1110,12 +1110,11 @@ function pagePrices() {
             <input class="range" id="pc-d" type="range" min="1" max="30" step="1" value="5" data-pc-days>
           </div>
           <dl class="pcalc-out">
-            <div><dt>Tagespreis inkl. MwSt.</dt><dd data-pc="rate">${chfG(e5.rate)}</dd></div>
-            <div><dt>Miete exkl. MwSt.</dt><dd data-pc="net">${chfN(e5.net)}</dd></div>
-            <div><dt>MwSt. ${VAT_PCT}</dt><dd data-pc="vat">${chfD(e5.vat)}</dd></div>
-            <div class="is-total"><dt>Total inkl. MwSt.</dt><dd data-pc="gross">${chfD(e5.gross)}</dd></div>
+            <div><dt>Tagespreis exkl. MwSt.</dt><dd data-pc="rate">${chfN(e5.rate)}</dd></div>
+            <div class="is-total"><dt>Miete exkl. MwSt.</dt><dd data-pc="net">${chfN(e5.net)}</dd></div>
+            <div><dt>Inkl. ${VAT_PCT} MwSt.</dt><dd data-pc="gross">${chfD(e5.gross)}</dd></div>
           </dl>
-          <p class="pcalc-tip" data-pc="tip">${icon('info')}<span>6 Tage kosten ${chfD(e6.gross)} und damit weniger als 5 Tage.</span></p>
+          <p class="pcalc-tip" data-pc="tip">${icon('info')}<span>6 Tage kosten ${chfN(e6.net)} und damit weniger als 5 Tage.</span></p>
           <a class="pill pill--l pill--block" href="${ask(r, 'atj180', '&tage=5')}" data-pc-go>Mit diesen Angaben anfragen</a>
           <p class="fine">Ohne Treibstoff und Transport. Verbindlich ist unsere Offerte.</p>
         </div>
@@ -1125,7 +1124,7 @@ function pagePrices() {
     <section class="tile" id="tabelle" aria-labelledby="t-table">
       <div class="wrap wrap--wide">
         <h2 id="t-table">Preise nach Mietdauer.</h2>
-        <p class="sub">Richtpreise inkl. ${VAT_PCT} MwSt., darunter ohne MwSt. Ohne Treibstoff und Transport.</p>
+        <p class="sub">Richtpreise exkl. ${VAT_PCT} MwSt. Ohne Treibstoff und Transport.</p>
         <div class="table-wrap" tabindex="0" role="region" aria-label="Tabelle der Richtpreise, seitlich scrollbar">
           ${table}
         </div>
@@ -1141,12 +1140,12 @@ function pagePrices() {
             <ul>
               <li>Die Hebebühne für die vereinbarten Miettage</li>
               <li>Versicherung der Maschine, Selbstbehalt ${chfN(C.deductible)}</li>
-              <li>${VAT_PCT} Mehrwertsteuer</li>
             </ul>
           </div>
           <div class="card">
             <h3>${icon('plus')}Zusätzlich verrechnet</h3>
             <ul>
+              <li>${VAT_PCT} Mehrwertsteuer</li>
               <li>Treibstoff nach Verbrauch</li>
               <li>Transport nach Aufwand, wenn wir liefern</li>
             </ul>
@@ -1154,6 +1153,7 @@ function pagePrices() {
           <div class="card">
             <h3>${icon('info')}Gut zu wissen</h3>
             <ul>
+              <li>Wir vermieten an Firmen und Gewerbetreibende</li>
               <li>Die Anfrage ist unverbindlich</li>
               <li>Der Mietvertrag kommt zustande, wenn Sie unsere Offerte bestätigen</li>
               <li>Bedienen dürfen nur ausgebildete Personen (<a href="${r}service/#sicherheit">Sicherheit</a>)</li>
@@ -1167,8 +1167,8 @@ ${callTile(r)}`;
 
   return layout({
     root: r, path: 'preise/', cur: 'preise', cls: 'p-prices',
-    title: `Preise: Hebebühne mieten ab ${txtG(MIN)} pro Tag | ${C.company}`,
-    desc: `Mietpreise inkl. MwSt.: Manitou 180 ATJ und 160 ATJ ${txtG(350)} pro Tag, Hinowa Goldlift ${txtG(250)}. Ab 6 Tagen ${txtG(250)} bzw. ${txtG(200)} pro Tag. Mit Preisrechner.`,
+    title: `Preise: Hebebühne mieten ab ${txtN(MIN)} pro Tag | ${C.company}`,
+    desc: `Mietpreise exkl. MwSt. für Firmen und Gewerbe: Manitou 180 ATJ und 160 ATJ ${txtN(350)} pro Tag, Hinowa Goldlift ${txtN(250)}. Ab 6 Tagen ${txtN(250)} bzw. ${txtN(200)} pro Tag. Mit Preisrechner.`,
     trail: [['Preise']], ld: [crumbLd([['Preise', 'preise/']])], body: body
   });
 }
@@ -1380,7 +1380,7 @@ function pageContact() {
         </div>
         <ul class="usps">
           <li>${icon('star')}<h3>Eigene Maschinen</h3><p>Wir vermieten nur unsere eigenen Bühnen. Die Fotos zeigen genau diese Maschinen.</p></li>
-          <li>${icon('tag')}<h3>Offene Preise</h3><p>Tagespreise und Konditionen stehen online, inkl. MwSt.</p></li>
+          <li>${icon('tag')}<h3>Offene Preise</h3><p>Tagespreise und Konditionen stehen online, exkl. MwSt.</p></li>
           <li>${icon('pin')}<h3>Kurze Wege</h3><p>Ein Standort in Sirnach, eine Telefonnummer, direkte Ansprechpartner.</p></li>
           <li>${icon('chat')}<h3>Ehrliche Beratung</h3><p>Wir empfehlen die Bühne, die zu Ihrer Arbeit passt – nicht die teuerste.</p></li>
         </ul>
@@ -1434,7 +1434,7 @@ const IMPRESSUM = `          <h2>Anbieterin</h2>
           <h2>Abholung und Rückgabe</h2>
           <p>Die Vermietung wickeln wir zusammen mit der ${C.operator} (UID ${OPERATOR_UID}) an derselben Adresse ab. Abholung und Rückgabe der Bühnen: ${C.operator}, ${C.street}, ${C.city}.</p>
           <h2>Preise</h2>
-          <p>Alle Preise in Schweizer Franken inklusive ${VAT_PCT} Mehrwertsteuer. Für Geschäftskunden nennen wir zusätzlich den Preis ohne Mehrwertsteuer. Zum Mietpreis kommen der Treibstoff nach Verbrauch und, wenn wir die Bühne liefern, der Transport nach Aufwand. Die Preise auf dieser Website sind Richtpreise. Verbindlich ist die Offerte, die Sie nach Ihrer Anfrage von uns erhalten.</p>
+          <p>Wir vermieten unsere Hebebühnen nur an Firmen und Gewerbetreibende, nicht an Privatpersonen. Alle Preise verstehen sich in Schweizer Franken exklusive ${VAT_PCT} Mehrwertsteuer, die zusätzlich verrechnet wird. Zum Mietpreis kommen der Treibstoff nach Verbrauch und, wenn wir die Bühne liefern, der Transport nach Aufwand. Die Preise auf dieser Website sind Richtpreise. Verbindlich ist die Offerte, die Sie nach Ihrer Anfrage von uns erhalten.</p>
           <h2>Anfrage und Vertragsschluss</h2>
           <p>Die Angaben auf dieser Website sind kein verbindliches Angebot. Mit dem Formular senden Sie uns eine unverbindliche Anfrage. Wir prüfen die Verfügbarkeit und senden Ihnen eine Offerte. Der Mietvertrag kommt erst zustande, wenn Sie unsere Offerte bestätigen. Den Eingang Ihrer Anfrage bestätigen wir automatisch per E-Mail; diese Bestätigung ist noch keine Reservation.</p>
           <h2>Technische Daten</h2>
