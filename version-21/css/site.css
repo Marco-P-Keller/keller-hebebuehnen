@@ -133,13 +133,23 @@ h3 { font-size: 1.3125rem; font-weight: 600; line-height: 1.2; letter-spacing: -
 /* Leiste einer Bühnenseite */
 .ln { position: sticky; top: 0; z-index: 45; background: rgba(255, 255, 255, .84); -webkit-backdrop-filter: saturate(1.8) blur(20px); backdrop-filter: saturate(1.8) blur(20px); border-bottom: 1px solid rgba(0, 0, 0, .12); }
 .ln-in { position: relative; display: flex; align-items: center; gap: 22px; max-width: 1068px; height: var(--nav-h); margin-inline: auto; padding-left: var(--gut); padding-right: var(--gut-r); }
-.ln-title { margin-right: auto; font-size: 1.3125rem; font-weight: 600; letter-spacing: -.016em; white-space: nowrap; }
+.ln-title { min-width: 0; margin-right: auto; overflow: hidden; font-size: 1.3125rem; font-weight: 600; letter-spacing: -.016em; white-space: nowrap; text-overflow: ellipsis; }
 .ln-title a { color: inherit; text-decoration: none; }
 .ln-toggle { display: none; }
 .ln-list { display: flex; gap: 22px; padding: 0; list-style: none; }
 .ln-list a { font-size: .75rem; color: var(--ink); text-decoration: none; opacity: .82; white-space: nowrap; }
 .ln-list a:hover, .ln-list a.is-current { opacity: 1; }
 .ln-list a.is-current { text-decoration: underline; text-underline-offset: 6px; text-decoration-thickness: 1px; }
+.ln-tel { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; margin-right: -6px; font-size: .75rem; font-weight: 600; color: var(--ink); text-decoration: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.ln-tel .ic { width: 15px; height: 15px; color: var(--rust); }
+.ln-tel:hover span { color: var(--rust); }
+/* Bühnenseiten: Telefon und Anfragen nur in der mitlaufenden Bühnenleiste, nicht doppelt */
+.gn--static .gn-tel, .gn--static .gn-cta { display: none; }
+@media (max-width: 1099px) {
+  .ln-tel { justify-content: center; width: 36px; margin-right: -10px; }
+  .ln-tel span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .ln-tel .ic { width: 18px; height: 18px; }
+}
 
 /* ---------- Titel der Startseite ---------- */
 .hero { padding: clamp(48px, 8vw, 96px) 0 clamp(56px, 8vw, 104px); text-align: center; overflow: hidden; }
@@ -301,7 +311,7 @@ h3 { font-size: 1.3125rem; font-weight: 600; line-height: 1.2; letter-spacing: -
 .thanks a { color: var(--rust); }
 
 /* Anrufen */
-.call-num { margin-top: 18px; font-size: clamp(2.5rem, 1.4rem + 6.2vw, 6rem); font-weight: 600; line-height: 1.05; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+.call-num { margin-top: 18px; font-size: min(clamp(2.5rem, 1.4rem + 6.2vw, 6rem), 11.4vw); font-weight: 600; line-height: 1.05; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
 .call-num a { display: inline-flex; align-items: center; gap: .18em; color: var(--rust); text-decoration: none; }
 .call-num .ic { width: .62em; height: .62em; stroke-width: 2.2; }
 .call-num a:hover { color: var(--rust-dark); }
@@ -449,7 +459,7 @@ h3 { font-size: 1.3125rem; font-weight: 600; line-height: 1.2; letter-spacing: -
 .jobs li { padding: 10px 18px; border-radius: 980px; background: #1D1D1F; font-size: .9375rem; }
 
 /* ---------- Preise ---------- */
-.pcalc { display: grid; gap: 28px; margin-top: clamp(40px, 6vw, 56px); padding: clamp(22px, 4vw, 36px); border-radius: 24px; background: #fff; text-align: left; }
+.pcalc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 28px; margin-top: clamp(40px, 6vw, 56px); padding: clamp(22px, 4vw, 36px); border-radius: 24px; background: #fff; text-align: left; }
 .pcalc legend { float: left; width: 100%; margin-bottom: 12px; padding: 0; font-size: 1.0625rem; font-weight: 600; }
 .pcalc legend + * { clear: both; }
 .pcalc-top { display: flex; justify-content: space-between; align-items: baseline; }
@@ -550,9 +560,6 @@ h3 { font-size: 1.3125rem; font-weight: 600; line-height: 1.2; letter-spacing: -
 .ft-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px 24px; padding-top: 16px; }
 .ft-base ul { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; list-style: none; }
 
-/* ---------- Leiste unten auf dem Handy ---------- */
-.cb { display: none; }
-
 .lb-img { border-radius: 14px; }
 
 /* ---------- Bildschirmbreiten ---------- */
@@ -601,11 +608,6 @@ h3 { font-size: 1.3125rem; font-weight: 600; line-height: 1.2; letter-spacing: -
   .ft-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ft-contact { grid-column: 1 / -1; }
   .faq details p { padding-right: 0; }
-
-  .cb { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 10px; padding: 10px max(14px, env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)); background: rgba(255, 255, 255, .86); -webkit-backdrop-filter: saturate(1.8) blur(20px); backdrop-filter: saturate(1.8) blur(20px); border-top: 1px solid rgba(0, 0, 0, .1); transition: transform .3s ease; }
-  .cb .pill { min-height: 48px; padding: 0 12px; }
-  .cb.is-hidden { transform: translateY(110%); }
-  .ft { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 560px) {
   .price-line { flex-direction: column; align-items: center; }
@@ -617,6 +619,10 @@ h3 { font-size: 1.3125rem; font-weight: 600; line-height: 1.2; letter-spacing: -
   .hero .actions .pill, .phero .actions .pill { min-width: 0; }
   .usps { grid-template-columns: minmax(0, 1fr); }
   .kv { gap: 18px 12px; }
+}
+@media (max-width: 400px) {
+  .ln-in { gap: 14px; }
+  .ln-brand { display: none; }
 }
 @media (max-width: 359px) {
   .gn-cta { display: none; }
@@ -630,7 +636,7 @@ h3 { font-size: 1.3125rem; font-weight: 600; line-height: 1.2; letter-spacing: -
   @page { margin: 14mm 12mm; }
   html { scroll-behavior: auto; }
   body { font-size: 10pt; }
-  .gn, .menu, .ln, .cb, .ft, .skip, .call, .actions, .links-row, .thumbs, .reach-box, .calc, #weitere, .lb, noscript, .strip { display: none !important; }
+  .gn, .menu, .ln, .ft, .skip, .call, .actions, .links-row, .thumbs, .reach-box, .calc, #weitere, .lb, noscript, .strip { display: none !important; }
   .print-only { display: block !important; }
   .print-logo { width: 34mm; height: auto; margin: 0 0 6mm; }
   .tile, .phero { padding: 6mm 0 !important; background: none !important; color: #000 !important; text-align: left; }

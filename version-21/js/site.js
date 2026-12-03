@@ -1,7 +1,7 @@
 /* =========================================================================
    Version 21 – «Weniger», vollständig: Verhalten der Seiten.
    Alle Inhalte stehen bereits im HTML. Dieses Skript ergänzt Menü,
-   Leiste unten, Reichweiten-Diagramm, Bühnenfinder, Preisrechner,
+   Abschnitte der Bühnenseiten, Reichweiten-Diagramm, Bühnenfinder, Preisrechner,
    Fotoansicht, Kalender und den Versand von Anfrage und Kontaktformular.
    Speichert nichts im Browser (keine Cookies, kein localStorage).
    Benötigt data.js (window.KELLER) und kit.js (window.KKit).
@@ -54,14 +54,13 @@
   }
 
   /* ---------- Menü auf schmalen Bildschirmen ---------- */
-  var burger = $('[data-burger]'), menu = $('[data-menu]'), cb = $('[data-cb]');
+  var burger = $('[data-burger]'), menu = $('[data-menu]');
   function setMenu(open) {
     if (open) menu.style.top = Math.max(0, gn.getBoundingClientRect().bottom) + 'px';
     burger.setAttribute('aria-expanded', open ? 'true' : 'false');
     $('.sr', burger).textContent = open ? 'Menü schliessen' : 'Menü öffnen';
     menu.hidden = !open;
     html.style.overflow = open ? 'hidden' : '';
-    if (cb) cb.classList.toggle('is-menu', open);
   }
   if (burger && menu) {
     burger.addEventListener('click', function () { setMenu(burger.getAttribute('aria-expanded') !== 'true'); });
@@ -92,25 +91,6 @@
     };
     window.addEventListener('scroll', function () { if (!tk) { tk = true; requestAnimationFrame(spy); } }, { passive: true });
     spy();
-  }
-
-  /* ---------- Leiste unten (Handy): Anrufen und Anfragen ---------- */
-  if (cb) {
-    var hiders = $$('[data-cb-hide], .ft');
-    var seen = {};
-    var place = function () {
-      var anyVisible = Object.keys(seen).some(function (k) { return seen[k]; });
-      cb.classList.toggle('is-hidden', window.scrollY < 320 || anyVisible || cb.classList.contains('is-menu'));
-    };
-    if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (en) {
-        en.forEach(function (x) { seen[hiders.indexOf(x.target)] = x.isIntersecting; });
-        place();
-      }, { rootMargin: '0px 0px -12% 0px' });
-      hiders.forEach(function (h) { io.observe(h); });
-    }
-    window.addEventListener('scroll', place, { passive: true });
-    place();
   }
 
   /* ---------- Schieberegler: Füllung der Spur ---------- */

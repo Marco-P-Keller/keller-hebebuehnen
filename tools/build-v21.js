@@ -250,7 +250,7 @@ const APPS = [
     text: 'Gelenk-Teleskopbühnen arbeiten mit einem geknickten Ausleger. So erreichen sie Stellen hinter Anbauten, Holzlagern, Hecken oder Mauern. Entscheidend ist, wie weit die Bühne auf der benötigten Höhe zur Seite reicht.',
     points: ['Knickpunkt des Auslegers: 7.55&nbsp;m (180 ATJ) und 7.40&nbsp;m (160 ATJ)', 'Oberwagen dreht um 350°', 'Reichweite auf Ihrer Arbeitshöhe im Diagramm prüfen'],
     machines: ['atj180', 'atj160'], link: ['mietpark/#reichweite', 'Arbeitspunkt im Diagramm prüfen'] },
-  { id: 'mehrfamilienhaus', title: 'Mehrfamilienhäuser & Balkone', short: 'Zu dritt und mit Material im grossen Korb.', photo: '160-wohnblock',
+  { id: 'mehrfamilienhaus', title: 'Mehrfamilien\u00ADhäuser & Balkone', short: 'Zu dritt und mit Material im grossen Korb.', photo: '160-wohnblock',
     text: 'Für Montagen an Balkonen, Fassaden und Dachrändern, bei denen Material mit nach oben muss: Die Manitou 160 ATJ trägt 408&nbsp;kg in einem Korb von 2.30 × 0.90&nbsp;m – genug für drei Personen samt Werkzeug.',
     points: ['408&nbsp;kg Korblast, bis drei Personen', '16.21&nbsp;m Arbeitshöhe, 8.52&nbsp;m Reichweite', 'Dieselmotor nach Abgasstufe&nbsp;V'],
     machines: ['atj160', 'atj180'] },
@@ -334,7 +334,7 @@ function header(r, c, local) {
         ${NAV.map(n => `<a href="${r}${n[0]}"${cur(c, n[2])}>${n[1]}</a>`).join('')}
       </nav>
       <a class="gn-tel" href="${C.phoneHref}" aria-label="Anrufen: ${C.phone}">${icon('phone')}<span>${C.phone}</span></a>
-      <a class="pill pill--s gn-cta" href="${ask(r)}">Anfragen</a>
+      <a class="pill pill--xs gn-cta" href="${ask(r)}">Anfragen</a>
       <button class="gn-burger" type="button" aria-expanded="false" aria-controls="menu" data-burger><span class="sr">Menü öffnen</span><span class="gn-burger-in" aria-hidden="true"><i></i><i></i></span></button>
     </div>
   </header>
@@ -396,16 +396,9 @@ function footer(r, trail) {
   </footer>`;
 }
 
-function callbar(r, mid) {
-  return `<nav class="cb" aria-label="Schnellkontakt" data-cb>
-    <a class="pill pill--line" href="${C.phoneHref}">${icon('phone')}Anrufen</a>
-    <a class="pill" href="${ask(r, mid)}"${!r && mid ? ` data-request="${mid}"` : ''}>Anfragen</a>
-  </nav>`;
-}
-
 /* «Oder einfach anrufen.» am Ende jeder Seite */
 function callTile(r, title, lead) {
-  return `    <section class="tile call" aria-labelledby="t-call" data-cb-hide>
+  return `    <section class="tile call" aria-labelledby="t-call">
       <div class="wrap">
         <h2 id="t-call">${title || 'Oder einfach anrufen.'}</h2>
         ${lead ? `<p class="sub">${lead}</p>` : ''}
@@ -484,7 +477,6 @@ ${o.local || ''}
 ${o.body}
   </main>
   ${footer(r, o.trail)}
-  ${o.callbar === false ? '' : callbar(r, K.byId(o.cur) ? o.cur : null)}
   ${js.map(f => `<script src="${r}${f}" defer></script>`).join('\n  ')}
 </body>
 </html>
@@ -670,7 +662,7 @@ function pageHome() {
       <div class="wrap">
         <h1 id="hero-title">Hoch hinaus.</h1>
         <p class="sub">Drei Hebebühnen zum Mieten. Bis 18&nbsp;Meter. Ab Sirnach.</p>
-        <p class="actions"><a class="pill pill--l" href="#anfrage">Anfragen</a><a class="pill pill--l pill--line" href="${C.phoneHref}">${icon('phone')}${C.phone}</a></p>
+        <p class="actions"><a class="pill" href="#anfrage">Anfragen</a><a class="pill pill--line" href="${C.phoneHref}">${icon('phone')}${C.phone}</a></p>
         <p class="hero-note"><span>Beratung und freie Termine am Telefon.</span><a class="more" href="#${M[0].id}">Die Bühnen ansehen</a></p>
         <figure class="hero-shot">
           ${img(r, '180-werkhof', 'Rote Manitou 180 ATJ, hoch ausgefahren vor dem Werkhof in Sirnach. Am Arbeitskorb hängen ein Banner «Miete mich!» und eine Schweizer Fahne.', '(max-width: 600px) 86vw, 520px', { eager: true })}
@@ -736,7 +728,7 @@ ${chapters}
       </div>
     </section>
 
-    <section class="tile tile--grey" id="anfrage" aria-labelledby="t-anfrage" data-cb-hide>
+    <section class="tile tile--grey" id="anfrage" aria-labelledby="t-anfrage">
       <div class="wrap wrap--form">
         <h2 id="t-anfrage">Anfragen.</h2>
         <p class="sub">Unverbindlich. Die Offerte kommt von uns.</p>
@@ -877,7 +869,7 @@ function pageMachine(m) {
 
   const local = `  <nav class="ln" aria-label="${full(m)}" data-ln>
     <div class="ln-in">
-      <p class="ln-title"><a href="#top">${full(m)}</a></p>
+      <p class="ln-title"><a href="#top"><span class="ln-brand">${m.brand} </span>${m.name}</a></p>
       <button class="ln-toggle" type="button" aria-expanded="false" aria-controls="ln-list" data-ln-toggle><span class="sr">Abschnitte zeigen</span>${icon('down')}</button>
       <ul class="ln-list" id="ln-list">
         <li><a href="#top">Übersicht</a></li>
@@ -886,6 +878,7 @@ function pageMachine(m) {
         <li><a href="#daten">Technische Daten</a></li>
         <li><a href="#preis">Preis</a></li>
       </ul>
+      <a class="ln-tel" href="${C.phoneHref}" aria-label="Anrufen: ${C.phone}">${icon('phone')}<span>${C.phone}</span></a>
       <a class="pill pill--xs" href="${ask(r, m.id)}">Anfragen<span class="sr"> ${full(m)}</span></a>
     </div>
   </nav>`;
@@ -898,7 +891,7 @@ function pageMachine(m) {
         <p class="eyebrow">${x.title}</p>
         <h1 id="ph-title">${full(m)}</h1>
         <p class="sub">${x.sub}</p>
-        <p class="actions"><a class="pill pill--l" href="${ask(r, m.id)}">Anfragen<span class="sr"> ${full(m)}</span></a><a class="pill pill--l pill--line" href="${C.phoneHref}">${icon('phone')}${C.phone}</a></p>
+        <p class="actions"><a class="pill" href="${ask(r, m.id)}">Anfragen<span class="sr"> ${full(m)}</span></a><a class="pill pill--line" href="${C.phoneHref}">${icon('phone')}${C.phone}</a></p>
         ${priceLine(m)}
         <figure class="shot">${zoom(r, lead, 'fotos', '(max-width: 1040px) 100vw, 980px', { eager: true })}<figcaption>${CAP[lead][1]}</figcaption></figure>
         ${thumbs}
@@ -1220,7 +1213,7 @@ function pageService() {
         <ol class="timeline">
           ${STEPS.map(s => `<li><h3>${s[0]}</h3><p>${s[1]}</p></li>`).join('\n          ')}
         </ol>
-        <p class="actions"><a class="pill pill--l" href="${ask(r)}">Anfragen</a><a class="pill pill--l pill--line" href="${C.phoneHref}">${icon('phone')}${C.phone}</a></p>
+        <p class="actions"><a class="pill" href="${ask(r)}">Anfragen</a><a class="pill pill--line" href="${C.phoneHref}">${icon('phone')}${C.phone}</a></p>
       </div>
     </section>
 
@@ -1307,7 +1300,7 @@ function pageContact() {
       </div>
     </section>
 
-    <section class="tile tile--grey" id="formular" aria-labelledby="t-form" data-cb-hide>
+    <section class="tile tile--grey" id="formular" aria-labelledby="t-form">
       <div class="wrap wrap--form">
         <h2 id="t-form">Schreiben Sie uns.</h2>
         <p class="sub">Für Fragen, Beratung oder Rückmeldungen. Für eine konkrete Miete nutzen Sie am besten die <a href="${ask(r)}">Mietanfrage</a>.</p>
