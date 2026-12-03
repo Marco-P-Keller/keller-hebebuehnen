@@ -42,6 +42,18 @@
     return h;
   }
 
+  /* Nach dem Senden: Formular weg, Danke zeigen. Die Seite wird dabei viel
+     kürzer; iOS Safari bricht einen weichen Bildlauf dann ab und bleibt weit
+     unten stehen. Darum direkt springen, nach dem nächsten Bild und kurz
+     danach noch einmal. */
+  function showThanks(el) {
+    el.focus({ preventScroll: true });
+    var go = function () { T.scrollToEl(el, topBars() + 24, true); };
+    go();
+    requestAnimationFrame(function () { requestAnimationFrame(go); });
+    setTimeout(go, 400);
+  }
+
   $$('[data-year]').forEach(function (n) { n.textContent = new Date().getFullYear(); });
   if (T && $('[data-lb]')) T.lightbox();
   $$('[data-print]').forEach(function (b) { b.addEventListener('click', function () { window.print(); }); });
@@ -221,7 +233,7 @@
         $('[data-success-text]').innerHTML = 'Ihre Anfrage für die <b>' + escHtml(p['Maschine'].split(' (')[0]) + '</b> vom ' + escHtml(p['Mietbeginn']) + ' bis ' + escHtml(p['Mietende']) +
           ' ist bei uns. Eine Eingangsbestätigung geht an ' + escHtml(p['email']) + ', die Offerte folgt. Fragen? <a href="' + cfg.phoneHref + '">' + cfg.phone + '</a>';
         form.hidden = true; thanks.hidden = false;
-        T.scrollToEl(section, topBars() + 24); thanks.focus({ preventScroll: true });
+        showThanks(thanks);
       }
     });
     bf.update();
@@ -316,8 +328,8 @@
       };
       var done = function () {
         $('[data-csuccess-text]').textContent = 'Wir melden uns so rasch wie möglich. Eine Eingangsbestätigung geht an ' + payload.email + '.';
-        cf.hidden = true; cdone.hidden = false; cdone.focus({ preventScroll: true });
-        T.scrollToEl(cdone, topBars() + 40);
+        cf.hidden = true; cdone.hidden = false;
+        showThanks(cdone);
       };
       if (payload._honey) { done(); return; }
       var mailto = 'mailto:' + cfg.inquiryTo + '?cc=' + encodeURIComponent(cfg.inquiryCc) + '&subject=' + encodeURIComponent(payload._subject) + '&body=' + encodeURIComponent(payload.Nachricht + '\n\n' + name + '\n' + payload.email + '\n' + payload.Telefon);

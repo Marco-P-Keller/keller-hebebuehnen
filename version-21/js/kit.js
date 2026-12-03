@@ -217,8 +217,15 @@
   }
 
   /* ---------- Kleine Helfer ---------- */
-  function scrollToEl(el, off) {
-    window.scrollTo({ top: el.getBoundingClientRect().top + window.pageYOffset - (off == null ? 80 : off), behavior: reduce ? 'auto' : 'smooth' });
+  /* instant: ohne weichen Bildlauf springen (auch gegen «scroll-behavior: smooth»
+     im CSS) – nötig, wenn sich die Seitenhöhe gerade stark ändert. */
+  function scrollToEl(el, off, instant) {
+    var top = el.getBoundingClientRect().top + window.pageYOffset - (off == null ? 80 : off);
+    if (!instant) { window.scrollTo({ top: top, behavior: reduce ? 'auto' : 'smooth' }); return; }
+    var h = document.documentElement, prev = h.style.scrollBehavior;
+    h.style.scrollBehavior = 'auto';
+    window.scrollTo(0, top);
+    h.style.scrollBehavior = prev;
   }
   /* Mobiles Menü: Knopf mit aria-expanded, Fläche mit [hidden] */
   function menu(btn, panel) {
