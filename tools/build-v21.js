@@ -13,9 +13,10 @@
    exkl. MwSt. steht zusätzlich für Geschäftskunden da. Impressum und
    Datenschutzerklärung nach DSG, Anfrage ausdrücklich unverbindlich.
 
-   Aufruf:            node tools/build-v21.js
-   Für den Livegang:  LIVE=1 SITE=https://www.ihre-domain.ch/ node tools/build-v21.js
-                      (ohne noindex, Canonical, Sitemap und robots.txt auf SITE)
+   Aufruf:            node tools/build-v21.js   (Vorschau in version-21/, noindex)
+   Livegang:          sh tools/deploy-live.sh   (baut mit LIVE=1 SITE=https://keller-hebebuehnen.ch/
+                      OUT=../keller-hebebuehnen-website: ohne noindex, Canonical, Sitemap und
+                      robots.txt auf SITE, dazu CNAME und .nojekyll; dann Commit und Push)
    Von Hand gepflegt: version-21/css/site.css und version-21/js/site.js.
    Texte und Aufbau der Seiten stehen in dieser Datei.
    ========================================================================= */
@@ -26,7 +27,8 @@ const path = require('path');
 const vm = require('vm');
 
 const REPO = path.join(__dirname, '..');
-const OUT = path.join(REPO, 'version-21');
+const PREVIEW = path.join(REPO, 'version-21');
+const OUT = process.env.OUT ? path.resolve(process.env.OUT) : PREVIEW;
 const FROM = path.join(REPO, 'version-20');
 const LIVE = process.env.LIVE === '1';
 const SITE = (process.env.SITE || 'https://marco-p-keller.github.io/keller-hebebuehnen/version-21/').replace(/\/?$/, '/');
@@ -1530,4 +1532,18 @@ write('site.webmanifest', JSON.stringify({
   background_color: '#FFFFFF', theme_color: '#FFFFFF',
   icons: [{ src: 'assets/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'assets/icon-512.png', sizes: '512x512', type: 'image/png' }]
 }, null, 2) + '\n');
+
+/* Eigene Ablage (Livegang): von Hand gepflegte Dateien aus version-21 mitnehmen */
+if (OUT !== PREVIEW) {
+  [['css', 'site.css'], ['js', 'site.js']].forEach(([d, f]) => {
+    fs.mkdirSync(path.join(OUT, d), { recursive: true });
+    fs.copyFileSync(path.join(PREVIEW, d, f), path.join(OUT, d, f));
+  });
+}
+/* GitHub Pages: eigene Domain und keine Jekyll-Verarbeitung */
+if (LIVE) {
+  const host = new URL(SITE).hostname;
+  if (!/\.github\.io$/.test(host)) write('CNAME', host + '\n');
+  write('.nojekyll', '');
+}
 console.log('Fertig: ' + written.length + ' Dateien.');

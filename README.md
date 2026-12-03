@@ -79,6 +79,14 @@ Eigene Fotos wie in Version 5, aber mit einheitlicher Korrektur (ffmpeg: `normal
 
 `shared/reach.js` + `reach.css`: Arbeitsbereiche der drei Bühnen aus den Lastdiagrammen (`envelope` in `shared/data.js`, Werte abgelesen, Richtwerte).
 
+## Live-Website: keller-hebebuehnen.ch
+
+Seit 3. Dezember 2026 ist Version 21 unter **https://keller-hebebuehnen.ch/** online; www.keller-hebebuehnen.ch leitet dorthin weiter.
+
+- **Ablage:** [Marco-P-Keller/keller-hebebuehnen-website](https://github.com/Marco-P-Keller/keller-hebebuehnen-website) – enthält nur die erzeugte Website (GitHub Pages, Zweig `main`, Datei `CNAME`). Nicht von Hand ändern.
+- **Veröffentlichen:** `sh tools/deploy-live.sh "Kurze Beschreibung"` – baut Version 21 mit `LIVE=1` (für Google freigegeben, Canonical, Sitemap und robots.txt auf keller-hebebuehnen.ch) in den Ordner `../keller-hebebuehnen-website` und pusht ihn. Die Vorschau unter …/keller-hebebuehnen/version-21/ bleibt `noindex`.
+- **Domain:** bei Hostpoint, Inhaberin Keller Immo AG. DNS-Zone: A-Einträge auf 185.199.108–111.153, AAAA-Einträge auf 2606:50c0:8000–8003::153 (GitHub Pages), `www` als CNAME auf `marco-p-keller.github.io`. E-Mail-Einträge von Hostpoint unverändert.
+
 ## Vor dem Livegang
 
 - `<meta name="robots" content="noindex, nofollow">` aus den HTML-Dateien entfernen, damit Google die Seite findet (Version 20: mit `LIVE=1` neu erzeugen).
