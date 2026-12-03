@@ -52,7 +52,7 @@ Alle Seiten werden erzeugt mit `node tools/build-v21.js` (aus `shared/data.js` u
 
 - **Vorschau (Standard):** alle Seiten mit `noindex`, `robots.txt` sperrt Suchmaschinen. **Livegang:** `LIVE=1 SITE=https://www.ihre-domain.ch/ node tools/build-v21.js`.
 - **Preise:** überall inkl. 8.1 % MwSt. (Preisbekanntgabeverordnung, weil sich das Angebot auch an Privatpersonen richtet); der Preis exkl. MwSt. steht für Geschäftskunden dabei. Die Werte in `shared/data.js` bleiben Nettopreise, das Skript rechnet auf 5 Rappen gerundet um.
-- **Rechtliches:** Impressum mit Vertragsschluss (Anfrage unverbindlich, Vertrag mit Bestätigung der Offerte), Preisangaben, Marken- und Haftungshinweis. Datenschutzerklärung nach DSG mit Hosting (GitHub Pages), FormSubmit, Gmail, Keller Holzbau AG als Empfängerin, Bekanntgabe ins Ausland (Art. 17 DSG), Aufbewahrung, Rechten und EDÖB. Die Einwilligung im Formular nennt die Übermittlung ins Ausland ausdrücklich und wird im Mailtext festgehalten.
+- **Rechtliches:** Impressum mit Vertragsschluss (Anfrage unverbindlich, Vertrag mit Bestätigung der Offerte), Preisangaben, Marken- und Haftungshinweis. Datenschutzerklärung nach DSG mit Hosting (GitHub Pages), Formularversand über Google (Apps Script, Gmail), Keller Holzbau AG als Empfängerin, Bekanntgabe ins Ausland (Art. 17 DSG), Aufbewahrung, Rechten und EDÖB. Die Einwilligung im Formular nennt die Übermittlung ins Ausland ausdrücklich und wird im Mailtext festgehalten.
 - **Gemeinsame Dateien:** `shared/reach.js` kann jetzt nur ausgewählte Bühnen zeigen (`ids`, `start`); `shared/booking.js` liefert den Tagespreis inkl. MwSt. (`rateGross`), nennt in der Eingangsbestätigung den Preis inkl. und exkl. MwSt. und hält die Einwilligung fest. Beides ist rückwärtsverträglich; die übrigen Versionen haben eigene Kopien.
 - **Geprüft:** Handy, Tablet und Desktop; Funktionstests mit abgefangenem Versand (Anfrage, Kontakt, Rechner, Vorauswahl aus den Bühnenseiten, Menü); axe-core (WCAG 2.1 AA) ohne Befund auf allen Seiten; html-validate ohne Befund; Druckansicht des Datenblatts.
 
@@ -62,10 +62,12 @@ Anfragen gehen an **stefan@keller-holzbau.ch**, Kopie an **marco.p.keller@gmail.
 
 Zwei Versandwege (Einstellung in `shared/data.js`):
 
-1. **Google Apps Script** (`appsScriptUrl`, bevorzugt): gestaltete HTML-Mails, versendet aus dem Konto marco.p.keller@gmail.com. Code: `backend/apps-script.gs` (Projekt „Keller Hebebühnen – Anfragen“ im Google-Konto). Bereitstellen als Web-App (Ausführen als: Ich, Zugriff: Jeder) und die `/exec`-URL bei `appsScriptUrl` eintragen.
-2. **FormSubmit** (`formEndpoint`, Ersatz – aktiv, solange `appsScriptUrl` leer ist): aktiviert für marco.p.keller@gmail.com, Kopie an Stefan, Vorlage „box“, Text-Bestätigung an den Kunden.
+1. **Google Apps Script** (`appsScriptUrl`) – **aktiv seit 3. Dezember 2026** für Version 21 (Mietanfrage und Kontaktformular). Code: `backend/apps-script.gs`, Projekt „Keller Hebebühnen – Anfragen“ im Google-Konto marco.p.keller@gmail.com, bereitgestellt als Web-App (Ausführen als: Ich, Zugriff: Jeder). Mails an stefan@keller-holzbau.ch mit Kopie an Marco («Antworten» geht an den Kunden) und eine gestaltete Eingangsbestätigung an den Kunden (Absender: Marcos Gmail-Adresse mit dem Namen «Keller Hebebühnen», «Antworten» geht an Stefan). Antwortzeit etwa 1,5 Sekunden. Schutz: Spam-Falle, Prüfung aller Felder, höchstens 30 Sendungen pro Stunde, Reserve beim Gmail-Tageskontingent (100 Empfänger pro Tag, je Anfrage 3).
+   - **Code ändern:** `backend/apps-script.gs` anpassen, im Projekt einsetzen und speichern, dann *Bereitstellen → Bereitstellungen verwalten → Bearbeiten → Version: Neue Version → Bereitstellen*. Die URL bleibt gleich.
+   - **Testen ohne Mail:** Anfragen mit gefülltem Feld `honey` antworten mit Erfolg, senden aber nichts. Die Testskripte fangen `script.google.com` und `formsubmit.co` ab.
+2. **FormSubmit** (`formEndpoint`) – nur noch Ersatz, falls `appsScriptUrl` leer ist (ältere Versionen nutzen ihn weiter). FormSubmit muss für jede Domain einzeln freigeschaltet werden und antwortete am 3. Dezember 2026 erst nach 30–50 Sekunden; für keller-hebebuehnen.ch kam keine Freischalt-Mail.
 
-FormSubmit muss **für jede Domain einzeln freigeschaltet** werden: Die erste Anfrage von einer neuen Adresse löst eine Mail «Action Required: Activate FormSubmit on …» an marco.p.keller@gmail.com aus, bis zum Klick auf «Activate Form» scheitert jede Anfrage. FormSubmit antwortete am 3. Dezember 2026 erst nach 30–50 Sekunden. Darum zeigt der Knopf «Wird gesendet …», nach `sendHint` (3 s) erscheint ein Hinweis, und erst nach `sendLimit` (90 s) gibt die Seite auf und zeigt E-Mail und Telefon als Ausweg.
+Senden: Der Knopf zeigt «Wird gesendet …», nach `sendHint` (4 s) erscheint ein Hinweis, nach `sendLimit` (60 s) gibt die Seite auf und zeigt E-Mail und Telefon als Ausweg.
 
 ## Fotos (Version 5)
 

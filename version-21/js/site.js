@@ -321,14 +321,15 @@
       };
       if (payload._honey) { done(); return; }
       var mailto = 'mailto:' + cfg.inquiryTo + '?cc=' + encodeURIComponent(cfg.inquiryCc) + '&subject=' + encodeURIComponent(payload._subject) + '&body=' + encodeURIComponent(payload.Nachricht + '\n\n' + name + '\n' + payload.email + '\n' + payload.Telefon);
-      /* FormSubmit braucht zeitweise 30–50 Sekunden: Hinweis zeigen, erst nach
-         cfg.sendLimit aufgeben, Sendezustand in jedem Fall beenden. */
+      /* Versand über das Google-Apps-Script (cfg.appsScriptUrl), sonst über
+         FormSubmit. Hinweis nach cfg.sendHint, aufgeben nach cfg.sendLimit,
+         Sendezustand in jedem Fall beenden. */
       var job = cjob = {};
       cbtn.disabled = true; cf.classList.add('is-sending'); cbtn.setAttribute('aria-busy', 'true');
       if (clabel) clabel.textContent = 'Wird gesendet …';
       var ctrl = window.AbortController ? new AbortController() : null;
       var hint = setTimeout(function () {
-        if (cjob === job) status('wait', 'Einen Moment bitte. Das Senden kann bis zu einer Minute dauern. Bitte lassen Sie diese Seite offen.');
+        if (cjob === job) status('wait', 'Einen Moment bitte, die Nachricht wird übermittelt. Bitte lassen Sie diese Seite offen.');
       }, cfg.sendHint || 3000);
       var timeout = setTimeout(function () { if (ctrl) ctrl.abort(); fail(new Error('Zeitlimit erreicht')); }, cfg.sendLimit || 90000);
       var end = function () {
@@ -345,7 +346,16 @@
         if (window.console && err) console.warn('Nachricht nicht gesendet:', err.message || err);
         status('error', 'Die Nachricht konnte gerade nicht gesendet werden. <a href="' + mailto + '">Per E-Mail-Programm senden</a> oder rufen Sie uns an: <a href="' + cfg.phoneHref + '">' + cfg.phone + '</a>.');
       };
-      fetch(cfg.formEndpoint, {
+      var useScript = !!cfg.appsScriptUrl;
+      fetch(useScript ? cfg.appsScriptUrl : cfg.formEndpoint, useScript ? {
+        method: 'POST', /* text/plain: kein CORS-Preflight */
+        body: JSON.stringify({
+          kind: 'kontakt', anliegen: anl, name: name, firma: cval('firma'), email: cval('email'), telefon: cval('telefon'),
+          nachricht: cval('nachricht'), consent: cf.elements.datenschutz.checked ? 'ja' : '',
+          page: location.href.split('#')[0], honey: cval('_honey')
+        }),
+        signal: ctrl ? ctrl.signal : undefined
+      } : {
         method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
         body: JSON.stringify(payload), signal: ctrl ? ctrl.signal : undefined
       }).then(function (res) {

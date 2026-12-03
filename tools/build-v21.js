@@ -771,7 +771,7 @@ ${chapters}
             </div>
             <div class="hp" aria-hidden="true"><label>Bitte leer lassen <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
             <div class="field check" data-field="datenschutz">
-              <label class="checkbox"><input type="checkbox" name="datenschutz" value="ja"><span>Ich bin einverstanden, dass meine Angaben für diese Anfrage über den Dienst FormSubmit per E-Mail an uns übermittelt und dabei allenfalls im Ausland, etwa in den USA, bearbeitet werden. Mehr dazu in der <a href="datenschutz/">Datenschutzerklärung</a>.</span></label>
+              <label class="checkbox"><input type="checkbox" name="datenschutz" value="ja"><span>Ich bin einverstanden, dass meine Angaben für diese Anfrage über Google (Gmail) per E-Mail an uns übermittelt und dabei allenfalls im Ausland, etwa in den USA, bearbeitet werden. Mehr dazu in der <a href="datenschutz/">Datenschutzerklärung</a>.</span></label>
             </div>
           </fieldset>
 
@@ -1326,7 +1326,7 @@ function pageContact() {
           </div>
           <div class="hp" aria-hidden="true"><label>Bitte leer lassen <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
           <div class="field check" data-cfield="datenschutz">
-            <label class="checkbox"><input type="checkbox" name="datenschutz" value="ja"><span>Ich bin einverstanden, dass meine Angaben für diese Nachricht über den Dienst FormSubmit per E-Mail an uns übermittelt und dabei allenfalls im Ausland, etwa in den USA, bearbeitet werden. Mehr dazu in der <a href="${r}datenschutz/">Datenschutzerklärung</a>.</span></label>
+            <label class="checkbox"><input type="checkbox" name="datenschutz" value="ja"><span>Ich bin einverstanden, dass meine Angaben für diese Nachricht über Google (Gmail) per E-Mail an uns übermittelt und dabei allenfalls im Ausland, etwa in den USA, bearbeitet werden. Mehr dazu in der <a href="${r}datenschutz/">Datenschutzerklärung</a>.</span></label>
           </div>
           <div class="send">
             <button class="pill pill--l pill--block" type="submit"><span>Nachricht senden</span><span class="spinner" aria-hidden="true"></span></button>
@@ -1453,16 +1453,16 @@ const DATENSCHUTZ = `          <p class="lead">Mit dieser Datenschutzerklärung 
           <h2>5. Mietanfrage und Kontaktformular</h2>
           <p>Wenn Sie ein Formular absenden, bearbeiten wir die Angaben, die Sie eingeben: Name, Firma, E-Mail-Adresse, Telefonnummer, Einsatzort, gewählte Hebebühne, Mietzeitraum, Übergabe und Ihre Nachricht, dazu den Zeitpunkt des Versands, die Seite, von der Sie senden, und Ihre Einwilligung. Ohne die nicht als «optional» bezeichneten Angaben können wir Ihre Anfrage nicht bearbeiten. Sie können uns stattdessen auch anrufen.</p>
           <p>Zweck: Beantwortung Ihrer Anfrage, Offerte sowie Abschluss und Abwicklung eines Mietvertrags.</p>
-          <p>Die Formulare werden über den Dienst FormSubmit (formsubmit.co) als E-Mail an uns übermittelt. FormSubmit sendet Ihnen auch die automatische Eingangsbestätigung an die angegebene E-Mail-Adresse. Die Nachrichten gehen an Postfächer der ${C.operator}, die für uns Anfragen beantwortet und die Übergabe der Bühnen abwickelt, und in Kopie an ein Postfach bei Google (Gmail, Google LLC, USA). Ein unsichtbares Feld, das nur Spam-Programme ausfüllen, schützt die Formulare vor Missbrauch.</p>
+          <p>Die Formulare werden mit einem Dienst von Google (Google Apps Script) aus unserem Google-Konto (Gmail, Google LLC, USA) als E-Mail an uns übermittelt. Von dort erhalten Sie auch die automatische Eingangsbestätigung an die angegebene E-Mail-Adresse. Die Nachrichten gehen an ein Postfach der ${C.operator}, die für uns Anfragen beantwortet und die Übergabe der Bühnen abwickelt, und in Kopie an unser Postfach bei Google. Ein unsichtbares Feld, das nur Spam-Programme ausfüllen, schützt die Formulare vor Missbrauch.</p>
           <p>Klappt der Versand nicht, können Sie die Anfrage über Ihr eigenes E-Mail-Programm senden. Dann gelten zusätzlich die Bedingungen Ihres E-Mail-Anbieters.</p>
           <h2>6. Kontakt per E-Mail oder Telefon</h2>
           <p>Wenn Sie uns schreiben oder anrufen, bearbeiten wir Ihre Angaben, um Ihr Anliegen zu beantworten.</p>
           <h2>7. Abwicklung einer Miete</h2>
           <p>Kommt ein Mietvertrag zustande, bearbeiten wir die dafür nötigen Daten, zum Beispiel Rechnungsadresse, Mietdauer, Einsatzort und Angaben zur Übergabe, um den Vertrag zu erfüllen, Rechnung zu stellen und die Buchhaltung zu führen.</p>
           <h2>8. Empfänger</h2>
-          <p>Wir geben Personendaten nur so weit bekannt, wie es für diese Zwecke nötig ist: an die ${C.operator} (Abwicklung der Vermietung), an unsere Dienstleister für Hosting (GitHub), Formularversand (FormSubmit) und E-Mail (unser E-Mail-Anbieter und Google) sowie an Behörden, wenn das Gesetz es verlangt. Die Dienstleister bearbeiten die Daten in unserem Auftrag oder in eigener Verantwortung nach ihren Datenschutzbestimmungen.</p>
+          <p>Wir geben Personendaten nur so weit bekannt, wie es für diese Zwecke nötig ist: an die ${C.operator} (Abwicklung der Vermietung), an unsere Dienstleister für Hosting (GitHub) sowie für Formularversand und E-Mail (Google und unser E-Mail-Anbieter) sowie an Behörden, wenn das Gesetz es verlangt. Die Dienstleister bearbeiten die Daten in unserem Auftrag oder in eigener Verantwortung nach ihren Datenschutzbestimmungen.</p>
           <h2>9. Bekanntgabe ins Ausland</h2>
-          <p>GitHub, FormSubmit und Google können Daten in den USA oder in anderen Ländern bearbeiten. Für die USA anerkennt der Bundesrat seit September 2024 einen angemessenen Datenschutz bei Unternehmen, die nach dem Swiss-U.S. Data Privacy Framework zertifiziert sind. Ist ein Empfänger nicht zertifiziert oder bearbeitet er Daten in einem Land ohne angemessenen Datenschutz, stützen wir die Bekanntgabe auf Ihre ausdrückliche Einwilligung im Formular (Art. 17 Abs. 1 Bst. a DSG) oder darauf, dass sie in unmittelbarem Zusammenhang mit dem Abschluss oder der Abwicklung eines Vertrags mit Ihnen steht (Art. 17 Abs. 1 Bst. b DSG).</p>
+          <p>GitHub und Google können Daten in den USA oder in anderen Ländern bearbeiten. Für die USA anerkennt der Bundesrat seit September 2024 einen angemessenen Datenschutz bei Unternehmen, die nach dem Swiss-U.S. Data Privacy Framework zertifiziert sind. Ist ein Empfänger nicht zertifiziert oder bearbeitet er Daten in einem Land ohne angemessenen Datenschutz, stützen wir die Bekanntgabe auf Ihre ausdrückliche Einwilligung im Formular (Art. 17 Abs. 1 Bst. a DSG) oder darauf, dass sie in unmittelbarem Zusammenhang mit dem Abschluss oder der Abwicklung eines Vertrags mit Ihnen steht (Art. 17 Abs. 1 Bst. b DSG).</p>
           <h2>10. Aufbewahrung</h2>
           <p>Wir bewahren Personendaten so lange auf, wie es für den jeweiligen Zweck nötig ist. Anfragen, aus denen keine Miete entsteht, löschen wir, sobald sie erledigt sind und keine Rückfragen mehr zu erwarten sind. Verträge und Buchungsbelege bewahren wir so lange auf, wie das Gesetz es verlangt, in der Regel zehn Jahre (Art. 958f OR).</p>
           <h2>11. Datensicherheit</h2>

@@ -368,19 +368,22 @@
       };
     }
 
-    /* Strukturierte Daten für das Google-Apps-Script */
+    /* Strukturierte Daten für das Google-Apps-Script (backend/apps-script.gs) */
     function scriptData() {
       var r = cal.get();
       var m = K.byId(machineId());
       var est = K.estimate(m.id, r.days);
       var transport = f.querySelector('input[name="transport"]:checked');
       return {
-        machine: m.name, brand: m.brand, workHeight: m.workHeight.toFixed(2),
+        kind: 'anfrage',
+        machine: m.name, brand: m.brand, type: m.type, workHeight: m.workHeight.toFixed(2),
         period: fmtNum(r.start) + (r.days > 1 ? ' – ' + fmtNum(r.end) : ''),
         start: fmtLong(r.start), end: fmtLong(r.end), days: r.days,
-        rate: 'CHF ' + K.chf(est.rate) + ' / Tag', net: 'CHF ' + K.chf(est.net), gross: 'CHF ' + K.chf(est.gross, true),
+        gross: 'CHF ' + K.chf(est.gross, true), grossRate: 'CHF ' + K.chf(withVat(est.rate), true),
+        net: 'CHF ' + K.chf(est.net), netRate: 'CHF ' + K.chf(est.rate), vat: vatPct(),
         transport: transport ? transport.value : '', einsatzort: val('einsatzort'),
         name: val('name'), firma: val('firma'), email: val('email'), telefon: val('telefon'), nachricht: val('nachricht'),
+        consent: f.elements.datenschutz && f.elements.datenschutz.checked ? 'ja' : '',
         page: location.href.split('#')[0], honey: val('_honey')
       };
     }
@@ -392,11 +395,10 @@
         '&subject=' + encodeURIComponent(payload._subject) + '&body=' + encodeURIComponent(lines.join('\n'));
     }
 
-    /* Versand. FormSubmit braucht zeitweise 30–50 Sekunden für eine Anfrage.
-       Darum zeigt der Knopf «Wird gesendet …», nach wenigen Sekunden erscheint
-       ein ruhiger Hinweis, und aufgegeben wird erst nach cfg.sendLimit. Der
-       Sendezustand endet in jedem Fall, auch wenn der Browser die Anfrage
-       nicht abbrechen kann. */
+    /* Versand: über das Google-Apps-Script (cfg.appsScriptUrl), sonst über
+       FormSubmit. Der Knopf zeigt «Wird gesendet …», nach cfg.sendHint erscheint
+       ein ruhiger Hinweis, aufgegeben wird nach cfg.sendLimit. Der Sendezustand
+       endet in jedem Fall, auch wenn der Browser die Anfrage nicht abbrechen kann. */
     var label = submit ? submit.querySelector('span:not(.spinner)') : null;
     var labelText = label ? label.textContent : '';
     var current = null;
@@ -416,7 +418,7 @@
       if (label) label.textContent = 'Wird gesendet …';
       var ctrl = window.AbortController ? new AbortController() : null;
       var hint = setTimeout(function () {
-        if (current === job) setStatus('wait', 'Einen Moment bitte. Das Senden kann bis zu einer Minute dauern. Bitte lassen Sie diese Seite offen.');
+        if (current === job) setStatus('wait', 'Einen Moment bitte, die Anfrage wird übermittelt. Bitte lassen Sie diese Seite offen.');
       }, cfg.sendHint || 3000);
       var timer = setTimeout(function () { if (ctrl) ctrl.abort(); fail(new Error('Zeitlimit erreicht')); }, cfg.sendLimit || 90000);
       function end() {
