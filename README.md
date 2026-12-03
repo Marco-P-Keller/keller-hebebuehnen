@@ -67,7 +67,7 @@ Zwei Versandwege (Einstellung in `shared/data.js`):
    - **Testen ohne Mail:** Anfragen mit gefülltem Feld `honey` antworten mit Erfolg, senden aber nichts. Die Testskripte fangen `script.google.com` und `formsubmit.co` ab.
 2. **FormSubmit** (`formEndpoint`) – nur noch Ersatz, falls `appsScriptUrl` leer ist (ältere Versionen nutzen ihn weiter). FormSubmit muss für jede Domain einzeln freigeschaltet werden und antwortete am 3. Dezember 2026 erst nach 30–50 Sekunden; für keller-hebebuehnen.ch kam keine Freischalt-Mail.
 
-Senden: Der Knopf zeigt «Wird gesendet …», nach `sendHint` (4 s) erscheint ein Hinweis, nach `sendLimit` (60 s) gibt die Seite auf und zeigt E-Mail und Telefon als Ausweg.
+Senden: Der Knopf zeigt «Wird gesendet …», nach `sendHint` (4 s) erscheint ein Hinweis, nach `sendLimit` (60 s) gibt die Seite auf und zeigt E-Mail und Telefon als Ausweg. Nach dem Senden springt die Seite ohne Animation zur Danke-Meldung (`showThanks` in `version-21/js/site.js`), weil iOS Safari einen weichen Bildlauf abbricht, wenn das lange Formular verschwindet. CSS und JS werden mit Versionsnummer (`?v=` + Prüfsumme) eingebunden, damit Browser nach einer Veröffentlichung nicht alte Skripte aus dem Zwischenspeicher nehmen.
 
 ## Fotos (Version 5)
 
