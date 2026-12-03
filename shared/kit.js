@@ -167,7 +167,13 @@
       '<button class="lb-btn lb-next" type="button" aria-label="Nächstes Foto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>';
     document.body.appendChild(lb);
     var im = lb.querySelector('.lb-img'), cap = lb.querySelector('.lb-cap span'), count = lb.querySelector('.lb-cap small');
-    var items = [], idx = 0, back = null;
+    var items = [], idx = 0, back = null, byPointer = false;
+    /* Nach Tippen oder Klicken bekommt das Foto den Fokus zurück, aber ohne Fokusrahmen;
+       wer mit der Tastatur arbeitet, sieht den Rahmen weiterhin. */
+    function quiet(el) {
+      el.classList.add('is-pfocus');
+      el.addEventListener('blur', function () { el.classList.remove('is-pfocus'); }, { once: true });
+    }
     function show(k) {
       idx = (k + items.length) % items.length;
       im.classList.remove('is-loaded');
@@ -178,7 +184,10 @@
       lb.classList.toggle('is-single', items.length < 2);
     }
     function close() { if (lb.close) lb.close(); else { lb.removeAttribute('open'); after(); } }
-    function after() { document.documentElement.style.overflow = ''; if (back) back.focus({ preventScroll: true }); }
+    function after() {
+      document.documentElement.style.overflow = '';
+      if (back) { if (byPointer) quiet(back); back.focus({ preventScroll: true }); }
+    }
     lb.addEventListener('close', after);
     lb.querySelector('.lb-close').addEventListener('click', close);
     lb.querySelector('.lb-prev').addEventListener('click', function () { show(idx - 1); });
@@ -200,8 +209,9 @@
         if (s === src) at = k; k++;
         items.push({ src: s, cap: el.getAttribute('data-cap') || '' });
       });
-      back = z; show(at);
+      back = z; byPointer = e.detail > 0; show(at);
       if (lb.showModal) lb.showModal(); else lb.setAttribute('open', '');
+      if (byPointer && lb.contains(document.activeElement)) quiet(document.activeElement);
       document.documentElement.style.overflow = 'hidden';
     });
   }

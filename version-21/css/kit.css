@@ -77,6 +77,8 @@
 
 /* ---------- Fotoansicht ---------- */
 .zoom { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; color: inherit; font: inherit; text-align: inherit; }
+/* Fokus nach Tippen/Klicken zurückgegeben: kein Rahmen (Tastatur: weiterhin sichtbar) */
+.is-pfocus:focus, .is-pfocus:focus-visible { outline: none; }
 .lb { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(12, 14, 17, .96); color: #fff; overscroll-behavior: contain; }
 .lb::backdrop { background: rgba(12, 14, 17, .6); }
 .lb-fig { width: 100%; height: 100%; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 64px 80px 22px; }
