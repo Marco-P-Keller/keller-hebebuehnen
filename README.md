@@ -91,6 +91,18 @@ Seit 3. Dezember 2026 ist Version 21 unter **https://keller-hebebuehnen.ch/** on
 - **Veröffentlichen:** `sh tools/deploy-live.sh "Kurze Beschreibung"` – baut Version 21 mit `LIVE=1` (für Google freigegeben, Canonical, Sitemap und robots.txt auf keller-hebebuehnen.ch) in den Ordner `../keller-hebebuehnen-website` und pusht ihn. Die Vorschau unter …/keller-hebebuehnen/version-21/ bleibt `noindex`.
 - **Domain:** bei Hostpoint, Inhaberin Keller Immo AG. DNS-Zone: A-Einträge auf 185.199.108–111.153, AAAA-Einträge auf 2606:50c0:8000–8003::153 (GitHub Pages), `www` als CNAME auf `marco-p-keller.github.io`. E-Mail-Einträge von Hostpoint unverändert.
 
+### Auffindbarkeit (seit 6. Dezember 2026)
+
+Stand 6.12.2026: Google kannte die Seite noch nicht (`site:keller-hebebuehnen.ch` ohne Treffer). Für die Suche nach «Hebebühne mieten Sirnach» zeigt Google zuerst Einträge aus Google Maps (Unternehmensprofile), danach Websites.
+
+- **Ein Name:** «Keller Hebebühnen» (Konstante `BRAND` in `tools/build-v21.js`) steht in allen Seitentiteln, in `og:site_name`, im JSON-LD (`WebSite` und `LocalBusiness`, `legalName` Keller Immo AG) und in den Adressen. Derselbe Name gehört ins Google-Unternehmensprofil und in Verzeichnisse (local.ch, search.ch). Impressum, Datenschutz und © nennen weiterhin die Keller Immo AG.
+- **Inhalt:** H1 der Startseite mit kleiner Zeile «Hebebühnen mieten in Sirnach TG» über «Hoch hinaus.», Bühnenart unter jedem Bühnennamen, Standort «zwischen Sirnach und Wil SG», FAQ zu Hebebühne/Arbeitsbühne/Hubarbeitsbühne (keine Autolifte). Bewusst **keine** Ortslisten oder Ortsseiten (Google-Spamrichtlinien) und kein erfundenes Liefergebiet und keine erfundenen Öffnungszeiten.
+- **Strukturierte Daten:** `LocalBusiness` mit Koordinaten (geo.admin.ch), `hasMap`; Angebote als Vermietung (`businessFunction` LeaseOut). Sobald es ein Google-Unternehmensprofil gibt, dessen Link als `sameAs` eintragen; Öffnungszeiten erst, wenn sie festgelegt sind.
+- **Sitemap mit `lastmod`:** Beim Livegang vergleicht der Generator jede Seite mit dem zuletzt veröffentlichten Stand (git der Live-Ablage, ohne `?v=`-Nummern). Nur geänderte Seiten bekommen das heutige Datum.
+- **IndexNow:** `tools/deploy-live.sh` ruft danach `tools/indexnow.sh` auf. Das Skript wartet, bis GitHub Pages den neuen Stand ausliefert, und meldet nur die geänderten Seiten an api.indexnow.org (Bing, Yandex, Seznam u. a.; über Bing auch DuckDuckGo, Yahoo, Ecosia). Schlüssel: `INDEXNOW_KEY` in `tools/build-v21.js`, Datei `<Schlüssel>.txt` im Stamm der Website. **Google nimmt an IndexNow nicht teil.**
+- **Google Search Console** (muss der Inhaber des Google-Kontos einrichten): Property für `https://keller-hebebuehnen.ch/` hinzufügen und bestätigen (HTML-Datei oder Meta-Tag: Datei bzw. Tag in den Generator einbauen und deployen; oder Domain-Property per TXT-Eintrag bei Hostpoint). Danach `sitemap.xml` einreichen und für die Startseite «Indexierung beantragen». Bing Webmaster Tools kann die Property aus der Search Console importieren.
+- **Ausserhalb der Website (Inhaber):** Google-Unternehmensprofil für «Keller Hebebühnen» (eigenes Profil neben der Keller Holzbau AG ist erlaubt, Name wie auf Website und Schild, Bestätigung per Video oder Post), Eintrag auf local.ch/search.ch, Apple Business, Link von holzleimbau.ch auf keller-hebebuehnen.ch, Kunden um Google-Bewertungen bitten.
+
 ## Vor dem Livegang
 
 - `<meta name="robots" content="noindex, nofollow">` aus den HTML-Dateien entfernen, damit Google die Seite findet (Version 20: mit `LIVE=1` neu erzeugen).

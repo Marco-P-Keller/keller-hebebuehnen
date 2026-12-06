@@ -19,7 +19,10 @@
    Livegang:          sh tools/deploy-live.sh   (baut mit LIVE=1 SITE=https://keller-hebebuehnen.ch/
                       OUT=../keller-hebebuehnen-website: ohne noindex, Canonical, Sitemap und
                       robots.txt auf SITE, dazu CNAME und .nojekyll; dann Commit und Push)
-   Von Hand gepflegt: version-21/css/site.css und version-21/js/site.js.
+   Auffindbarkeit:    ein Name (BRAND «Keller Hebebühnen») in Titeln und JSON-LD, LocalBusiness mit
+                      Koordinaten, Sitemap mit lastmod (nur LIVE, Vergleich mit dem letzten Stand),
+                      IndexNow-Schlüsseldatei; Meldung an IndexNow macht tools/indexnow.sh.
+   Von Hand gepflegt: version-21/css/site.css, version-21/js/site.js und version-21/favicon.ico.
    Texte und Aufbau der Seiten stehen in dieser Datei.
    ========================================================================= */
 'use strict';
@@ -88,6 +91,14 @@ const SLUG = { atj180: 'manitou-180-atj', atj160: 'manitou-160-atj', goldlift: '
 const IDX = { atj180: 1, atj160: 2, goldlift: 3 };
 const PHONE_INTL = '+41719662611';
 const APPLE_MAPS = 'https://maps.apple.com/?address=Wilerstrasse%2082,%208370%20Sirnach,%20Schweiz';
+/* Auffindbarkeit (6.12.2026): ein Name für Titel, og:site_name, JSON-LD und Adressen – derselbe wie in
+   Domain und Absender der Mails. Rechtsträgerin bleibt C.company (Impressum, legalName). */
+const BRAND = 'Keller Hebebühnen';
+/* Lage Wilerstrasse 82, 8370 Sirnach (WGS84), Adresssuche geo.admin.ch, geprüft am 6.12.2026 */
+const GEO = { '@type': 'GeoCoordinates', latitude: 47.46375, longitude: 9.01626 };
+/* IndexNow (Bing, Yandex, Seznam u. a.; Google nimmt nicht teil): Der Schlüssel ist öffentlich und liegt beim
+   Livegang als <Schlüssel>.txt im Stamm der Website. tools/indexnow.sh meldet nach dem Deploy die geänderten Seiten. */
+const INDEXNOW_KEY = 'f26f39ec3895651037f0878374cb9e78';
 const SUVA = 'https://www.suva.ch/de-ch/praevention/lebenswichtige-regeln-und-bestimmungen/asa-richtlinie/ausbildung-hubarbeitsbuehnen';
 const SUVA_CHECK = 'https://www.suva.ch/67064/2.d';
 const MIN = M.reduce((a, m) => Math.min(a, m.priceLong), Infinity);
@@ -299,6 +310,7 @@ const FAQS = [
     ['Ist meine Anfrage verbindlich?', 'Nein. Mit der Anfrage reservieren Sie noch nichts. Wir prüfen die Verfügbarkeit und senden Ihnen eine Offerte. Erst wenn Sie diese bestätigen, ist die Bühne für Sie reserviert.']
   ]],
   ['Maschinen und Technik', [
+    ['Hebebühne, Arbeitsbühne, Hubarbeitsbühne – was vermieten Sie?', 'Hubarbeitsbühnen, also Hebebühnen, mit denen Personen in der Höhe arbeiten: zwei Gelenk-Teleskopbühnen (Manitou 180 ATJ und 160 ATJ) und eine Raupen-Arbeitsbühne (Hinowa Goldlift 14.70). Hebebühnen für Autos vermieten wir nicht.'],
     ['Welche Bühne brauche ich für meine Höhe?', 'Massgebend ist die Arbeitshöhe: Die Manitou 180 ATJ reicht bis 18.19 m, die Manitou 160 ATJ bis 16.21 m und die Goldlift bis 14 m (mit zwei Personen 12.60 m). Steht die Bühne nicht direkt unter dem Arbeitspunkt, zählt zusätzlich die seitliche Reichweite. Der Bühnenfinder rechnet beides für Sie.'],
     ['Was ist der Unterschied zwischen Arbeitshöhe und Plattformhöhe?', 'Die Plattformhöhe ist die Höhe des Korbbodens. Die Arbeitshöhe liegt 2 m darüber: So hoch reichen Sie im Korb stehend mit den Händen.'],
     ['Kommt eine Bühne durch ein Gartentor?', 'Die Hinowa Goldlift 14.70 ist eingefahren nur 78 cm breit und passt durch Durchgänge ab 85 cm. Mit 0.50 daN/cm² Bodendruck schont sie Rasen und Platten.'],
@@ -307,7 +319,7 @@ const FAQS = [
     ['Wie weit reichen die Bühnen zur Seite?', 'Die Manitou 180 ATJ reicht bis 10.51 m, die 160 ATJ bis 8.52 m, die Goldlift bis 7.00 m (mit zwei Personen 5.70 m). Auf grosser Höhe ist die Reichweite kleiner. Das Reichweiten-Diagramm zeigt die Werte für Ihren Arbeitspunkt.']
   ]],
   ['Transport und Übergabe', [
-    ['Wo hole ich die Bühne ab?', `An der ${C.street} in Sirnach, bei der ${C.operator}. Den Zeitpunkt der Übergabe vereinbaren wir mit Ihnen.`],
+    ['Wo hole ich die Bühne ab?', `Auf dem Werkhof der ${C.operator} an der ${C.street} in Sirnach TG, Richtung Wil. Den Zeitpunkt der Übergabe vereinbaren wir mit Ihnen.`],
     ['Liefern Sie die Bühne auch?', 'Ja. Auf Wunsch liefern wir die Bühne auf Ihre Baustelle. Den Transport verrechnen wir nach Aufwand. Geben Sie in der Anfrage einfach den Einsatzort an.'],
     ['Wie schwer und wie gross sind die Bühnen?', 'Manitou 180 ATJ: 7’430 kg, 2.32 m breit, eingefahren 5.56 m lang. Manitou 160 ATJ: 7’500 kg, 2.45 m breit, eingefahren 4.89 m lang. Hinowa Goldlift 14.70: ca. 1’700 kg, 0.78 m breit, 3.98 m lang.']
   ]],
@@ -345,7 +357,7 @@ const cur = (c, k) => c === k ? ' aria-current="page"' : '';
 function header(r, c, local) {
   return `<header class="gn${local ? ' gn--static' : ''}" data-gn>
     <div class="gn-in">
-      <a class="gn-logo" href="${home(r)}"${c === 'home' ? ' aria-current="page"' : ''}><img src="${r}assets/keller-logo.png" alt="Keller Hebebühnen-Vermietung – zur Startseite" width="560" height="175"></a>
+      <a class="gn-logo" href="${home(r)}"${c === 'home' ? ' aria-current="page"' : ''}><img src="${r}assets/keller-logo.png" alt="${BRAND} – zur Startseite" width="560" height="175"></a>
       <nav class="gn-nav" aria-label="Hauptnavigation">
         ${NAV.map(n => `<a href="${r}${n[0]}"${cur(c, n[2])}>${n[1]}</a>`).join('')}
       </nav>
@@ -397,7 +409,7 @@ function footer(r, trail) {
             <li><a href="${r}kontakt/#formular">Kontaktformular</a></li>
             <li><a href="${C.mapsUrl}" target="_blank" rel="noopener">Route planen</a></li>
           </ul>
-          <address>${C.operator}<br>${C.street}<br>${C.city}</address>
+          <address>${BRAND} (${C.company})<br>${C.street}<br>${C.city}</address>
         </div>
       </div>
       <div class="ft-base">
@@ -419,7 +431,7 @@ function callTile(r, title, lead) {
         <h2 id="t-call">${title || 'Oder einfach anrufen.'}</h2>
         ${lead ? `<p class="sub">${lead}</p>` : ''}
         <p class="call-num"><a href="${C.phoneHref}">${icon('phone')}${C.phone}</a></p>
-        <p class="call-addr">${C.operator}, ${C.street}, ${C.city}</p>
+        <p class="call-addr">${BRAND}, ${C.street}, ${C.city}</p>
         <p class="actions"><a class="more" href="${C.mapsUrl}" target="_blank" rel="noopener">Route planen</a><a class="more" href="mailto:${C.email}">${C.email}</a><a class="more" href="${ask(r)}">Mietanfrage</a></p>
       </div>
     </section>`;
@@ -441,12 +453,14 @@ function phero(o) {
 /* ---------- Seitengerüst ---------- */
 const ADDRESS = { '@type': 'PostalAddress', streetAddress: C.street, postalCode: '8370', addressLocality: 'Sirnach', addressRegion: 'TG', addressCountry: 'CH' };
 const ORG = {
-  '@type': 'LocalBusiness', '@id': SITE + '#firma', name: C.company + ' – Hebebühnen-Vermietung', legalName: C.company, taxID: UID, vatID: MWST_NR, url: SITE,
+  '@type': 'LocalBusiness', '@id': SITE + '#firma', name: BRAND, alternateName: 'Keller Hebebühnen-Vermietung', legalName: C.company, taxID: UID, vatID: MWST_NR, url: SITE,
+  description: 'Vermietung von Hebebühnen (Hubarbeitsbühnen bis 18 m Arbeitshöhe) an Firmen und Gewerbe, ab Sirnach TG.',
   logo: SITE + 'assets/icon-512.png', image: SITE + 'assets/og-image.jpg', telephone: PHONE_INTL, email: C.email,
-  priceRange: 'CHF ' + numN(MIN) + '–' + numN(350) + ' pro Tag exkl. MwSt.', address: ADDRESS, areaServed: 'Ostschweiz', currenciesAccepted: 'CHF'
+  priceRange: 'CHF ' + numN(MIN) + '–' + numN(350) + ' pro Tag exkl. MwSt.', address: ADDRESS, geo: GEO, hasMap: C.mapsUrl, currenciesAccepted: 'CHF'
 };
 const offer = (m, url) => ({
-  '@type': 'Offer', url: url, price: m.priceDay.toFixed(2), priceCurrency: 'CHF', availability: 'https://schema.org/InStock',
+  '@type': 'Offer', url: url, businessFunction: 'http://purl.org/goodrelations/v1#LeaseOut',
+  price: m.priceDay.toFixed(2), priceCurrency: 'CHF', availability: 'https://schema.org/InStock',
   eligibleCustomerType: 'http://purl.org/goodrelations/v1#Business',
   priceSpecification: { '@type': 'UnitPriceSpecification', price: m.priceDay.toFixed(2), priceCurrency: 'CHF', unitCode: 'DAY', valueAddedTaxIncluded: false },
   description: 'Mietpreis pro Tag exkl. MwSt., ab ' + C.longRentDays + ' Tagen ' + txtN(m.priceLong) + ' pro Tag, nur für Firmen und Gewerbe', seller: { '@id': SITE + '#firma' }
@@ -471,7 +485,7 @@ function layout(o) {
   <meta name="format-detection" content="telephone=no">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="de_CH">
-  <meta property="og:site_name" content="Keller Hebebühnen-Vermietung">
+  <meta property="og:site_name" content="${BRAND}">
   <meta property="og:title" content="${esc(o.title)}">
   <meta property="og:description" content="${esc(o.desc)}">
   <meta property="og:url" content="${canonical}">
@@ -479,7 +493,8 @@ function layout(o) {
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  ${o.base ? `<base href="${SITE}">\n  ` : ''}<link rel="icon" href="${r}assets/favicon.svg" type="image/svg+xml">
+  ${o.base ? `<base href="${SITE}">\n  ` : ''}<link rel="icon" href="${r}favicon.ico" sizes="48x48">
+  <link rel="icon" href="${r}assets/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="${r}assets/apple-touch-icon.png">
   <link rel="manifest" href="${r}site.webmanifest">
   ${o.preload || ''}
@@ -658,7 +673,7 @@ function pageHome() {
     const x = X[m.id], u = machineUrl(r, m.id);
     return `    <section class="tile${i % 2 ? '' : ' tile--grey'}" id="${m.id}" aria-labelledby="t-${m.id}">
       <div class="wrap">
-        <p class="eyebrow">${full(m)}</p>
+        <p class="eyebrow">${full(m)} <span class="eyebrow-type">${m.type}</span></p>
         <h2 id="t-${m.id}">${x.title}</h2>
         <p class="sub">${x.short}</p>
         <p class="actions"><a class="pill" href="#anfrage" data-request="${m.id}">Anfragen<span class="sr"> ${full(m)}</span></a><a class="more" href="${u}">Alles zur ${x.nav}</a></p>
@@ -676,8 +691,8 @@ function pageHome() {
 
   const body = `    <section class="hero" id="top" aria-labelledby="hero-title">
       <div class="wrap">
-        <h1 id="hero-title">Hoch hinaus.</h1>
-        <p class="sub">Drei Hebebühnen zum Mieten. Bis 18&nbsp;Meter. Ab Sirnach.</p>
+        <h1 id="hero-title"><span class="hero-kicker">Hebebühnen mieten in Sirnach TG<span class="sr">:</span></span> Hoch hinaus.</h1>
+        <p class="sub">Drei Arbeitsbühnen zum Mieten. Bis 18&nbsp;Meter. Ab Sirnach bei Wil.</p>
         <p class="actions"><a class="pill" href="#anfrage">Anfragen</a><a class="pill pill--line" href="${C.phoneHref}">${icon('phone')}${C.phone}</a></p>
         <p class="hero-note"><span>Beratung und freie Termine am Telefon.</span><a class="more" href="#${M[0].id}">Die Bühnen ansehen</a></p>
         <figure class="hero-shot">
@@ -808,13 +823,16 @@ ${chapters}
 ${callTile(r)}`;
 
   const ld = [Object.assign({ '@context': 'https://schema.org' }, ORG, {
-    makesOffer: M.map(m => Object.assign(offer(m, SITE + 'mietpark/' + SLUG[m.id] + '/'), { name: 'Miete ' + full(m) + ' – ' + m.type + ', ' + m2(m.workHeight) + ' m Arbeitshöhe' }))
-  }), { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Keller Hebebühnen-Vermietung', url: SITE, inLanguage: 'de-CH' }];
+    makesOffer: M.map(m => Object.assign(offer(m, SITE + 'mietpark/' + SLUG[m.id] + '/'), {
+      name: 'Miete ' + full(m) + ' – ' + m.type + ', ' + m2(m.workHeight) + ' m Arbeitshöhe',
+      itemOffered: { '@id': SITE + 'mietpark/' + SLUG[m.id] + '/#produkt' }
+    }))
+  }), { '@context': 'https://schema.org', '@type': 'WebSite', '@id': SITE + '#website', name: BRAND, alternateName: ['Keller Hebebühnen-Vermietung', 'keller-hebebuehnen.ch'], url: SITE, inLanguage: 'de-CH', publisher: { '@id': SITE + '#firma' } }];
 
   return layout({
     root: r, path: '', cur: 'home', cls: 'p-home',
-    title: 'Hebebühnen mieten in Sirnach | ' + C.company,
-    desc: `Drei Hebebühnen zum Mieten für Firmen und Gewerbe, bis 18 m Arbeitshöhe, ab ${txtN(MIN)} pro Tag exkl. MwSt. Abholung in Sirnach TG oder Lieferung. Unverbindlich anfragen: ${C.phone}.`,
+    title: 'Hebebühnen mieten in Sirnach TG | ' + BRAND,
+    desc: `Hebebühnen mieten in Sirnach TG bei Wil: drei Arbeitsbühnen bis 18 m Arbeitshöhe für Firmen und Gewerbe, ab ${txtN(MIN)} pro Tag exkl. MwSt. Abholung oder Lieferung.`,
     preload: `<link rel="preload" as="image" type="image/webp" href="${src(r, '180-werkhof', 800)}" imagesrcset="${srcset(r, '180-werkhof')}" imagesizes="(max-width: 600px) 86vw, 520px">`,
     js: ['js/booking.js'], ld: ld, body: body
   });
@@ -867,7 +885,7 @@ ${callTile(r, 'Lieber persönlich?', 'Wir helfen Ihnen, die passende Bühne zu f
 
   return layout({
     root: r, path: 'mietpark/', cur: 'mietpark', cls: 'p-fleet',
-    title: 'Welche Hebebühne passt? Vergleich und Reichweite | ' + C.company,
+    title: 'Welche Hebebühne passt? Vergleich und Reichweite | ' + BRAND,
     desc: 'Unsere drei Hebebühnen im Vergleich: Manitou 180 ATJ (18.19 m), Manitou 160 ATJ (408 kg Korblast) und Hinowa Goldlift 14.70 (78 cm schmal). Mit Bühnenfinder und Reichweiten-Diagramm.',
     css: ['css/reach.css'], js: ['js/reach.js'], trail: [['Vergleich und Reichweite']],
     ld: [crumbLd([['Vergleich und Reichweite', 'mietpark/']])], body: body
@@ -1006,7 +1024,7 @@ function pageMachine(m) {
 ${callTile(r, 'Fragen zur ' + x.nav + '?', 'Wir beraten Sie gerne und nennen Ihnen freie Termine.')}`;
 
   const ld = [{
-    '@context': 'https://schema.org', '@type': 'Product', name: full(m), category: m.type,
+    '@context': 'https://schema.org', '@type': 'Product', '@id': SITE + 'mietpark/' + SLUG[m.id] + '/#produkt', name: full(m), category: m.type,
     brand: { '@type': 'Brand', name: m.brand }, description: plain(x.sub),
     image: SITE + 'assets/img/' + lead + '-' + PH[lead][2][PH[lead][2].length - 1] + '.webp',
     offers: offer(m, SITE + 'mietpark/' + SLUG[m.id] + '/')
@@ -1014,7 +1032,7 @@ ${callTile(r, 'Fragen zur ' + x.nav + '?', 'Wir beraten Sie gerne und nennen Ihn
 
   return layout({
     root: r, path: 'mietpark/' + SLUG[m.id] + '/', cur: m.id, cls: 'p-machine', local: local,
-    title: full(m) + ' mieten in Sirnach | ' + C.company, desc: desc(m),
+    title: full(m) + ' mieten in Sirnach | ' + BRAND, desc: desc(m),
     preload: `<link rel="preload" as="image" type="image/webp" href="${src(r, lead, 800)}" imagesrcset="${srcset(r, lead)}" imagesizes="(max-width: 1040px) 100vw, 980px">`,
     css: ['css/reach.css'], js: ['js/reach.js'], trail: [['Vergleich und Reichweite', r + 'mietpark/'], [full(m)]], ld: ld, body: body
   });
@@ -1063,7 +1081,7 @@ ${callTile(r)}`;
 
   return layout({
     root: r, path: 'einsatzbereiche/', cur: 'einsatzbereiche', cls: 'p-apps',
-    title: 'Einsatzbereiche: Fassade, Dach, Halle, Hinterhof | ' + C.company,
+    title: 'Einsatzbereiche: Fassade, Dach, Halle, Hinterhof | ' + BRAND,
     desc: 'Wofür sich unsere Hebebühnen eignen: Fassaden, Dachuntersichten, Hallen, enge Zufahrten, Holzbau und Festzelte – mit der jeweils passenden Bühne.',
     trail: [['Einsatzbereiche']], ld: [crumbLd([['Einsatzbereiche', 'einsatzbereiche/']])], body: body
   });
@@ -1167,7 +1185,7 @@ ${callTile(r)}`;
 
   return layout({
     root: r, path: 'preise/', cur: 'preise', cls: 'p-prices',
-    title: `Preise: Hebebühne mieten ab ${txtN(MIN)} pro Tag | ${C.company}`,
+    title: `Preise: Hebebühne mieten ab ${txtN(MIN)} pro Tag | ${BRAND}`,
     desc: `Mietpreise exkl. MwSt. für Firmen und Gewerbe: Manitou 180 ATJ und 160 ATJ ${txtN(350)} pro Tag, Hinowa Goldlift ${txtN(250)}. Ab 6 Tagen ${txtN(250)} bzw. ${txtN(200)} pro Tag. Mit Preisrechner.`,
     trail: [['Preise']], ld: [crumbLd([['Preise', 'preise/']])], body: body
   });
@@ -1267,7 +1285,7 @@ ${callTile(r)}`;
 
   return layout({
     root: r, path: 'service/', cur: 'service', cls: 'p-service',
-    title: 'Service: Lieferung, Ablauf und Sicherheit | ' + C.company,
+    title: 'Service: Lieferung, Ablauf und Sicherheit | ' + BRAND,
     desc: 'Hebebühne abholen in Sirnach oder liefern lassen, Ablauf der Miete, Sicherheit nach Suva und Versicherung mit Selbstbehalt CHF 1’000.–.',
     trail: [['Service']], ld: [crumbLd([['Service', 'service/']])], body: body
   });
@@ -1296,7 +1314,7 @@ ${callTile(r, 'Ihre Frage ist nicht dabei?', 'Rufen Sie uns an oder schreiben Si
   const ld = [{ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQS.flatMap(g => g[1]).map(q => ({ '@type': 'Question', name: q[0], acceptedAnswer: { '@type': 'Answer', text: q[1] } })) }, crumbLd([['Häufige Fragen', 'faq/']])];
   return layout({
     root: r, path: 'faq/', cur: 'faq', cls: 'p-faq',
-    title: 'Häufige Fragen zur Hebebühnen-Miete | ' + C.company,
+    title: 'Häufige Fragen zur Hebebühnen-Miete | ' + BRAND,
     desc: 'Antworten zu Mietpreis, Arbeitshöhe, Reichweite, Transport, Halleneinsatz und Sicherheit bei der Miete unserer Hebebühnen in Sirnach TG.',
     trail: [['Häufige Fragen']], ld: ld, body: body
   });
@@ -1360,12 +1378,12 @@ function pageContact() {
 
     <section class="tile" id="ueber-uns" aria-labelledby="t-about">
       <div class="wrap">
-        <h2 id="t-about">Hebebühnen aus Sirnach.</h2>
-        <p class="sub">Die ${C.company} vermietet drei eigene Hebebühnen – direkt ab dem Werkhof an der ${C.street} in Sirnach TG.</p>
+        <h2 id="t-about">${BRAND} aus Sirnach.</h2>
+        <p class="sub">Unter dem Namen ${BRAND} vermietet die ${C.company} drei eigene Hebebühnen – direkt ab dem Werkhof an der ${C.street} in Sirnach TG, Richtung Wil SG.</p>
         <div class="duo duo--about">
           <figure>${zoom(r, 'werkhof-schild', 'werkhof', '(max-width: 760px) 100vw, 460px')}<figcaption>${cap('werkhof-schild')}</figcaption></figure>
           <div class="about-txt">
-            <p>Die ${C.company} ist eine Aktiengesellschaft mit Sitz in Sirnach im Kanton Thurgau. Unser Mietpark umfasst zwei geländegängige Gelenk-Teleskopbühnen von Manitou und eine schmale Raupen-Arbeitsbühne von Hinowa – Arbeitshöhen von 14 bis 18&nbsp;Metern für Fassaden, Dächer, Hallen und enge Zufahrten.</p>
+            <p>Die ${C.company} ist eine Aktiengesellschaft mit Sitz in Sirnach im Hinterthurgau, Kanton Thurgau. Unser Mietpark umfasst zwei geländegängige Gelenk-Teleskopbühnen von Manitou und eine schmale Raupen-Arbeitsbühne von Hinowa – Arbeitshöhen von 14 bis 18&nbsp;Metern für Fassaden, Dächer, Hallen und enge Zufahrten.</p>
             <p>Abholung und Rückgabe erfolgen auf dem Werkhof der ${C.operator}. Auf Wunsch liefern wir die Bühne auf Ihre Baustelle.</p>
             <dl class="kv kv--left">
               <div><dt>Firma</dt><dd>${C.company}</dd></div>
@@ -1390,8 +1408,8 @@ function pageContact() {
     <section class="tile tile--grey" id="standort" aria-labelledby="t-loc">
       <div class="wrap">
         <h2 id="t-loc">Abholung und Rückgabe in Sirnach.</h2>
-        <address class="addr">${C.operator}<br>${C.street}<br>${C.city}<br>Schweiz</address>
-        <p class="text text--c">Den Zeitpunkt der Übergabe vereinbaren wir mit Ihnen. Bitte melden Sie sich vorher telefonisch oder per Anfrage.</p>
+        <address class="addr">${BRAND}<br>Werkhof ${C.operator}<br>${C.street}<br>${C.city}<br>Schweiz</address>
+        <p class="text text--c">Der Werkhof liegt an der Wilerstrasse zwischen Sirnach und Wil SG. Den Zeitpunkt der Übergabe vereinbaren wir mit Ihnen. Bitte melden Sie sich vorher telefonisch oder per Anfrage.</p>
         <p class="actions"><a class="pill" href="${C.mapsUrl}" target="_blank" rel="noopener">Route in Google Maps</a><a class="pill pill--line" href="${APPLE_MAPS}" target="_blank" rel="noopener">Apple Karten</a></p>
         <figure class="shot shot--s">${zoom(r, '180-werkhof', 'werkhof', '(max-width: 600px) 86vw, 520px')}<figcaption>${cap('180-werkhof')}</figcaption></figure>
       </div>
@@ -1399,7 +1417,7 @@ function pageContact() {
 
   return layout({
     root: r, path: 'kontakt/', cur: 'kontakt', cls: 'p-contact',
-    title: 'Kontakt | Keller Hebebühnen-Vermietung, Sirnach TG',
+    title: 'Kontakt und Standort in Sirnach TG | ' + BRAND,
     desc: `Kontakt zur Hebebühnen-Vermietung der ${C.company}: Telefon ${C.phone}, ${C.email}, ${C.street}, ${C.city}.`,
     trail: [['Kontakt']], ld: [Object.assign({ '@context': 'https://schema.org' }, ORG), crumbLd([['Kontakt', 'kontakt/']])], body: body
   });
@@ -1411,7 +1429,7 @@ function pageContact() {
 function pageLegal(slug, title, lead, desc, html) {
   const r = '../';
   return layout({
-    root: r, path: slug + '/', cur: slug, cls: 'p-legal', title: title + ' | ' + C.company, desc: desc, trail: [[title]],
+    root: r, path: slug + '/', cur: slug, cls: 'p-legal', title: title + ' | ' + BRAND, desc: desc, trail: [[title]],
     body: `${phero({ eyebrow: 'Rechtliches', title: title + '.', lead: lead })}
     <section class="tile tile--legal">
       <div class="wrap wrap--text">
@@ -1502,13 +1520,21 @@ function page404() {
   const body = `${phero({ eyebrow: 'Fehler 404', title: 'Diese Seite gibt es nicht.', lead: 'Vielleicht hat sich die Adresse geändert. Hier geht es weiter:',
     extra: `<p class="actions"><a class="pill pill--l" href="./">Zur Startseite</a><a class="pill pill--l pill--line" href="${C.phoneHref}">${icon('phone')}${C.phone}</a></p>
         <p class="links-row"><a class="more" href="mietpark/">Vergleich</a><a class="more" href="preise/">Preise</a><a class="more" href="kontakt/">Kontakt</a></p>` })}`;
-  return layout({ root: r, path: '404.html', cur: '404', cls: 'p-404', base: true, noindex: true, title: 'Seite nicht gefunden | ' + C.company, desc: 'Diese Seite gibt es nicht.', body: body });
+  return layout({ root: r, path: '404.html', cur: '404', cls: 'p-404', base: true, noindex: true, title: 'Seite nicht gefunden | ' + BRAND, desc: 'Diese Seite gibt es nicht.', body: body });
 }
 
 /* ======================================================================
    Schreiben
    ====================================================================== */
 const written = [];
+/* Livegang: Jede Seite wird mit dem zuletzt veröffentlichten Stand (git HEAD der Live-Ablage) verglichen,
+   ohne die ?v=-Versionsnummern. Geänderte Seiten bekommen in der Sitemap das heutige Datum (lastmod) und
+   werden in CHANGED_URLS (Datei, von tools/deploy-live.sh gesetzt) für IndexNow aufgelistet. */
+const { execFileSync } = require('child_process');
+const TODAY = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Zurich' }).format(new Date());
+const gitOut = args => { try { return execFileSync('git', ['-C', OUT].concat(args), { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }); } catch (e) { return null; } };
+const noVer = h => h.replace(/\?v=[0-9a-f]{8}/g, '');
+const changed = new Set();
 function finalize(html) {
   return html.split(/(<script[\s\S]*?<\/script>)/).map((part, i) => i % 2 ? part : part
     .replace(/&(?![a-zA-Z]+;|#\d+;|#x[0-9a-fA-F]+;)/g, '&amp;')
@@ -1516,6 +1542,10 @@ function finalize(html) {
 }
 function write(rel, content) {
   if (/\.html$/.test(rel)) content = finalize(content);
+  if (LIVE && /index\.html$/.test(rel)) {
+    const old = gitOut(['show', 'HEAD:' + rel]);
+    if (old === null || noVer(old) !== noVer(content)) changed.add(rel);
+  }
   const f = path.join(OUT, rel);
   fs.mkdirSync(path.dirname(f), { recursive: true });
   fs.writeFileSync(f, content);
@@ -1537,21 +1567,41 @@ write('datenschutz/index.html', pageLegal('datenschutz', 'Datenschutz', 'Wie wir
 write('404.html', page404());
 
 const PAGES = ['', 'mietpark/'].concat(M.map(m => 'mietpark/' + SLUG[m.id] + '/'), ['einsatzbereiche/', 'preise/', 'service/', 'faq/', 'kontakt/', 'impressum/', 'datenschutz/']);
+const oldMap = LIVE ? gitOut(['show', 'HEAD:sitemap.xml']) || '' : '';
+const lastmod = p => {
+  if (!LIVE) return '';
+  const rel = p + 'index.html';
+  let d = TODAY;
+  if (!changed.has(rel)) {
+    const hit = oldMap.split('<url>').find(u => u.indexOf('<loc>' + SITE + p + '</loc>') >= 0);
+    const m = hit && hit.match(/<lastmod>(\d{4}-\d{2}-\d{2})<\/lastmod>/);
+    d = m ? m[1] : ((gitOut(['log', '-1', '--format=%cs', '--', rel]) || '').trim() || TODAY);
+  }
+  return `<lastmod>${d}</lastmod>`;
+};
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${PAGES.map(p => `  <url><loc>${SITE}${p}</loc></url>`).join('\n')}
+${PAGES.map(p => `  <url><loc>${SITE}${p}</loc>${lastmod(p)}</url>`).join('\n')}
 </urlset>
 `);
+if (LIVE && process.env.CHANGED_URLS) {
+  /* geänderte Seiten zuerst (tools/indexnow.sh prüft an der ersten, ob der neue Stand online ist), dann entfernte */
+  const gone = (gitOut(['ls-tree', '-r', '--name-only', 'HEAD']) || '').split('\n')
+    .filter(f => /(^|\/)index\.html$/.test(f) && written.indexOf(f) < 0).map(f => SITE + f.replace(/index\.html$/, ''));
+  const list = PAGES.filter(p => changed.has(p + 'index.html')).map(p => SITE + p).concat(gone);
+  fs.writeFileSync(process.env.CHANGED_URLS, list.join('\n') + (list.length ? '\n' : ''));
+  console.log('  Geänderte Seiten: ' + list.length);
+}
 write('robots.txt', LIVE ? `User-agent: *\nAllow: /\n\nSitemap: ${SITE}sitemap.xml\n` : `# Vorschau: nicht indexieren. Für den Livegang mit LIVE=1 neu erzeugen.\nUser-agent: *\nDisallow: /\n`);
 write('site.webmanifest', JSON.stringify({
-  name: 'Keller Hebebühnen-Vermietung', short_name: 'Hebebühnen', lang: 'de-CH', start_url: './', display: 'browser',
+  name: BRAND, short_name: 'Hebebühnen', lang: 'de-CH', start_url: './', display: 'browser',
   background_color: '#FFFFFF', theme_color: '#FFFFFF',
   icons: [{ src: 'assets/icon-192.png', sizes: '192x192', type: 'image/png' }, { src: 'assets/icon-512.png', sizes: '512x512', type: 'image/png' }]
 }, null, 2) + '\n');
 
 /* Eigene Ablage (Livegang): von Hand gepflegte Dateien aus version-21 mitnehmen */
 if (OUT !== PREVIEW) {
-  [['css', 'site.css'], ['js', 'site.js']].forEach(([d, f]) => {
+  [['css', 'site.css'], ['js', 'site.js'], ['', 'favicon.ico']].forEach(([d, f]) => {
     fs.mkdirSync(path.join(OUT, d), { recursive: true });
     fs.copyFileSync(path.join(PREVIEW, d, f), path.join(OUT, d, f));
   });
@@ -1561,5 +1611,6 @@ if (LIVE) {
   const host = new URL(SITE).hostname;
   if (!/\.github\.io$/.test(host)) write('CNAME', host + '\n');
   write('.nojekyll', '');
+  write(INDEXNOW_KEY + '.txt', INDEXNOW_KEY);
 }
 console.log('Fertig: ' + written.length + ' Dateien.');
