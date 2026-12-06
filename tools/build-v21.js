@@ -99,6 +99,10 @@ const GEO = { '@type': 'GeoCoordinates', latitude: 47.46375, longitude: 9.01626 
 /* IndexNow (Bing, Yandex, Seznam u. a.; Google nimmt nicht teil): Der Schlüssel ist öffentlich und liegt beim
    Livegang als <Schlüssel>.txt im Stamm der Website. tools/indexnow.sh meldet nach dem Deploy die geänderten Seiten. */
 const INDEXNOW_KEY = 'f26f39ec3895651037f0878374cb9e78';
+/* Google Search Console (Property https://keller-hebebuehnen.ch/, Konto der Keller-Hebebühnen-Website,
+   eingerichtet am 6.12.2026): Bestätigung per Meta-Tag auf der Startseite. Nicht entfernen – Google prüft
+   regelmässig nach, ohne Tag erlischt der Zugang. */
+const GOOGLE_VERIFY = 'RrJBYjom8MjuCAzgjXlwkJWkAm_J-tyyccTCl8PbbC4';
 const SUVA = 'https://www.suva.ch/de-ch/praevention/lebenswichtige-regeln-und-bestimmungen/asa-richtlinie/ausbildung-hubarbeitsbuehnen';
 const SUVA_CHECK = 'https://www.suva.ch/67064/2.d';
 const MIN = M.reduce((a, m) => Math.min(a, m.priceLong), Infinity);
@@ -480,7 +484,7 @@ function layout(o) {
   <title>${esc(o.title)}</title>
   <meta name="description" content="${esc(o.desc)}">
   <meta name="robots" content="${LIVE && !o.noindex ? 'index, follow' : 'noindex, nofollow'}">
-  <link rel="canonical" href="${canonical}">
+  <link rel="canonical" href="${canonical}">${LIVE && o.path === '' ? `\n  <meta name="google-site-verification" content="${GOOGLE_VERIFY}">` : ''}
   <meta name="theme-color" content="#FFFFFF">
   <meta name="format-detection" content="telephone=no">
   <meta property="og:type" content="website">
